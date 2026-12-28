@@ -1,0 +1,33 @@
+{
+  "run": "regularised_fast",
+  "messages": 1000,
+  "split": "tune",
+  "allowed_loss": 0.005,
+  "chosen_bits": 4,
+  "methods": {
+    "full": {
+      "mb": 495.9,
+      "accuracy": 0.932,
+      "macro_f1": 0.9284810995322312,
+      "same_answer_as_full": 1.0
+    },
+    "standard8": {
+      "mb": 125.2,
+      "accuracy": 0.935,
+      "macro_f1": 0.931624898441908,
+      "same_answer_as_full": 0.995
+    },
+    "8bit": {
+      "mb": 136.1,
+      "accuracy": 0.933,
+      "macro_f1": 0.9295652327902774,
+      "same_answer_as_full": 0.999
+    },
+    "4bit": {
+      "mb": 93.6,
+      "accuracy": 0.929,
+      "macro_f1": 0.9257167197657116,
+      "same_answer_as_full": 0.989
+    }
+  }
+}

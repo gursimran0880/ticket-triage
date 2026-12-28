@@ -1,0 +1,87 @@
+{
+  "args": {
+    "name": "first",
+    "epochs": 10,
+    "batch": 32,
+    "lr": 0.0001,
+    "layer_decay": 0.9,
+    "weight_decay": 0.05,
+    "dropout": 0.1,
+    "seed": 77,
+    "smoke": false,
+    "smoothing": 0
+  },
+  "best_tune_accuracy": 0.917,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 4.150677657839745,
+      "tune_accuracy": 0.806,
+      "tune_macro_f1": 0.7972137149628437,
+      "seconds": 30.3
+    },
+    {
+      "epoch": 2,
+      "loss": 0.5277040622162512,
+      "tune_accuracy": 0.881,
+      "tune_macro_f1": 0.8745853590515703,
+      "seconds": 30.2
+    },
+    {
+      "epoch": 3,
+      "loss": 0.2572552940427162,
+      "tune_accuracy": 0.895,
+      "tune_macro_f1": 0.8922386584753432,
+      "seconds": 30.7
+    },
+    {
+      "epoch": 4,
+      "loss": 0.15248651202134242,
+      "tune_accuracy": 0.912,
+      "tune_macro_f1": 0.9075791002504833,
+      "seconds": 35.2
+    },
+    {
+      "epoch": 5,
+      "loss": 0.07535660003278982,
+      "tune_accuracy": 0.904,
+      "tune_macro_f1": 0.8994987379149622,
+      "seconds": 51
+    },
+    {
+      "epoch": 6,
+      "loss": 0.03273860358114173,
+      "tune_accuracy": 0.911,
+      "tune_macro_f1": 0.9079550039876564,
+      "seconds": 34.9
+    },
+    {
+      "epoch": 7,
+      "loss": 0.017183520493091724,
+      "tune_accuracy": 0.914,
+      "tune_macro_f1": 0.9095750785068266,
+      "seconds": 33.6
+    },
+    {
+      "epoch": 8,
+      "loss": 0.00774814416669835,
+      "tune_accuracy": 0.915,
+      "tune_macro_f1": 0.9106662287219565,
+      "seconds": 31.1
+    },
+    {
+      "epoch": 9,
+      "loss": 0.0038545247777033906,
+      "tune_accuracy": 0.917,
+      "tune_macro_f1": 0.9130483208471651,
+      "seconds": 30.4
+    },
+    {
+      "epoch": 10,
+      "loss": 0.0030294258995320457,
+      "tune_accuracy": 0.916,
+      "tune_macro_f1": 0.9119031268730609,
+      "seconds": 31.5
+    }
+  ]
+}

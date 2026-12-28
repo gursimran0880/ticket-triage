@@ -77,23 +77,24 @@ def save_weights(model, path):
     temp.replace(path)
 
 
-def load_classifier(name="gpt2", which="best"):
+def load_classifier(name, which="best"):
     """Rebuild the fine-tuned model from a checkpoint, in full precision."""
     model = TicketClassifier(GPT(GPTConfig(context_length=MAX_TOKENS)), CLASSES)
-    state = torch.load(ARTIFACTS / name / f"{which}.pt", map_location="cpu", weights_only=True)
+    state = torch.load(ARTIFACTS / "runs" / name / f"{which}.pt", map_location="cpu", weights_only=True)
     model.load_state_dict({k: v.float() for k, v in state.items()})
     return model.eval()
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--name", default="gpt2")
+    ap.add_argument("--name", default="first")
     ap.add_argument("--epochs", type=int, default=10)
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--layer-decay", type=float, default=0.9)
     ap.add_argument("--weight-decay", type=float, default=0.05)
     ap.add_argument("--dropout", type=float, default=0.1)
+    ap.add_argument("--smoothing", type=float, default=0.0)
     ap.add_argument("--seed", type=int, default=77)
     ap.add_argument("--smoke", action="store_true")
     args = ap.parse_args()
@@ -121,9 +122,9 @@ def main():
 
     sched = torch.optim.lr_scheduler.LambdaLR(opt, schedule)
     scaler = torch.amp.GradScaler(device, enabled=device == "cuda")
-    loss_fn = nn.CrossEntropyLoss()
+    loss_fn = nn.CrossEntropyLoss(label_smoothing=args.smoothing)
 
-    folder = ARTIFACTS / args.name
+    folder = ARTIFACTS / "runs" / args.name
     folder.mkdir(parents=True, exist_ok=True)
     history, best = [], -1.0
 

@@ -55,3 +55,7 @@ def load_split(name):
 def load_test():
     frame = pd.read_parquet(RAW / "test.parquet")
     return frame["text"].str.strip().tolist(), frame["label"].to_numpy(np.int64)
+
+
+if __name__ == "__main__":
+    print(make_splits())

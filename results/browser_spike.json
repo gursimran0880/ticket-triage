@@ -1,0 +1,20 @@
+{
+  "what": "Untuned GPT-2 124M in a web worker, measured once on 2026-12-28 before any fine-tuning",
+  "machine": "Ryzen 7 6800H, 15 GB RAM, Windows 11, the Claude desktop app's built-in Chromium browser",
+  "shrinking": {
+    "error_definition": "mean absolute score error after centring, relative to the spread of scores, over 5 prompts",
+    "full_precision": { "mb": 495.9, "error": 0.0, "right_words": 5 },
+    "standard_dynamic_int8": { "mb": 125.2, "error": 0.3236, "right_words": 2 },
+    "block_8bit": { "mb": 136.1, "error": 0.0113, "right_words": 5 },
+    "block_4bit": { "mb": 93.6, "error": 0.1129, "right_words": 5 }
+  },
+  "production_build_block_8bit_4_threads": {
+    "start_ms": 624,
+    "median_ms_by_tokens": { "12": 104, "40": 162, "128": 320 },
+    "largest_score_gap_to_python": 0.113
+  },
+  "dev_server_block_8bit_1_thread": {
+    "start_ms": 2001,
+    "median_ms_by_tokens": { "12": 314, "40": 412, "128": 886 }
+  }
+}

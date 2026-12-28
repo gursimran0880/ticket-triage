@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import model from '../src/model.json';
-import { categoryName, confidences, percent, route } from '../src/routing';
+import { againstCutoff, categoryName, confidences, percent, route } from '../src/routing';
 
 const rule = { labels: ['a', 'b', 'c', 'd'], temperature: 1, cutoff: 0.6 };
 
@@ -41,6 +41,12 @@ test('every category has a readable, distinct name', () => {
   expect(categoryName('reverted_card_payment?')).toBe('Reverted card payment');
   expect(categoryName('apple_pay_or_google_pay')).toBe('Apple Pay or Google Pay');
   expect(categoryName('change_pin')).toBe('Change PIN');
+});
+
+test('confidence next to the cut-off never contradicts the decision', () => {
+  expect(againstCutoff(0.46, 0.6022)).toEqual(['46%', '60%']);
+  expect(againstCutoff(0.6019, 0.6022)).toEqual(['60.1%', '60.3%']);
+  expect(againstCutoff(0.6024, 0.6022)).toEqual(['60.3%', '60.2%']);
 });
 
 test('percentages never claim certainty', () => {

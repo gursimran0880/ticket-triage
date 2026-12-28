@@ -4,7 +4,7 @@ import { h } from './dom';
 import model from './model.json';
 import type { FromWorker, ToWorker } from './protocol';
 import { renderResults } from './results';
-import { categoryName, percent, route, type Routing } from './routing';
+import { againstCutoff, categoryName, percent, route, type Routing } from './routing';
 import { samples } from './samples';
 
 interface Ticket {
@@ -210,14 +210,15 @@ function renderDetail() {
     const { guesses, queue } = t.routing;
     const [best] = guesses;
     const human = queue === 'human';
+    const [confidence, cutoff] = againstCutoff(best.confidence, model.cutoff);
     parts.push(
       h('h2', {}, t.assigned ? categoryName(t.assigned) : human ? 'Needs a human' : categoryName(best.label)),
       h('p', { class: 'note' },
         t.assigned
           ? `You chose this category. The model’s best guess was ${categoryName(best.label)}, at ${percent(best.confidence)} confidence.`
           : human
-            ? `The model is ${percent(best.confidence)} confident in its best guess. Below ${percent(model.cutoff)}, a person decides.`
-            : `Routed automatically: the model is ${percent(best.confidence)} confident, and the cut-off is ${percent(model.cutoff)}.`),
+            ? `The model is ${confidence} confident in its best guess. Below ${cutoff}, a person decides.`
+            : `Routed automatically: the model is ${confidence} confident, and the cut-off is ${cutoff}.`),
       h('div', { class: 'wide-gauge' }, gauge(t.routing)),
       h('h3', {}, human && !t.assigned ? 'Choose a category' : 'The model’s top three'),
       h('ol', { class: 'guesses' },

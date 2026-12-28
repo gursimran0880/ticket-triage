@@ -51,7 +51,7 @@ export function renderResults(target: HTMLElement) {
   const tuned = read('baseline_tuning')?.chosen;
   const run = read(`training_${model.run}`);
   const epoch = run?.history.find((e: any) => e.tune_accuracy === run.best_tune_accuracy);
-  const spike = read('browser_spike');
+  const shrinking = read('shrinking');
   const match = read('reference_match');
 
   target.append(h('h1', {}, 'GPT-2 against a simple baseline'));
@@ -70,19 +70,21 @@ export function renderResults(target: HTMLElement) {
     );
   }
 
-  if (spike) {
-    const s = spike.shrinking;
-    const row = (name: string, key: string): [string, ...string[]] => [name, `${Math.round(s[key].mb)} MB`, share(s[key].error), `${s[key].right_words} of 5`];
+  if (shrinking) {
+    const row = (name: string, key: string): [string, ...string[]] => {
+      const m = shrinking.methods[key];
+      return [name, `${Math.round(m.mb)} MB`, share(m.accuracy), share(m.same_answer_as_full)];
+    };
     target.append(
       h('h2', {}, 'Shrinking the model for a browser'),
-      h('p', {}, 'The standard way to shrink a model broke GPT-2, so this one stores a separate scale for every 32 weights. These checks used the original GPT-2, before it learned the support categories.'),
-      table(['', 'Size', 'Score error', 'Right answers'], [
-        row('Full precision', 'full_precision'),
-        row('Standard 8-bit', 'standard_dynamic_int8'),
-        row('8-bit, a scale per 32 weights', 'block_8bit'),
-        row('4-bit, a scale per 32 weights', 'block_4bit'),
+      h('p', {}, `This site runs the ${shrinking.chosen_bits}-bit version. Every group of 32 weights keeps its own scale, which protects accuracy. Each version answered the same ${shrinking.messages.toLocaleString('en')} tuning messages.`),
+      table(['', 'Size', 'Accuracy', 'Same answer as full'], [
+        row('Full precision', 'full'),
+        row('Standard 8-bit', 'standard8'),
+        row('8-bit, a scale per 32 weights', '8bit'),
+        row('4-bit, a scale per 32 weights', '4bit'),
       ]),
-      h('p', { class: 'note' }, 'Score error is the average change in the model’s scores, relative to how widely they are spread.'),
+      h('p', { class: 'note' }, 'The standard method works on this trained model, but it broke the original GPT-2: it got 2 of 5 simple prompts right, where the other versions got all 5.'),
     );
   }
 

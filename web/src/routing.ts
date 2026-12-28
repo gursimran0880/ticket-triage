@@ -39,6 +39,15 @@ export function categoryName(label: string): string {
   return text[0].toUpperCase() + text.slice(1);
 }
 
+/** Confidence next to the cut-off, with a decimal when rounding would make them look equal. */
+export function againstCutoff(confidence: number, cutoff: number): [string, string] {
+  if (percent(confidence) !== percent(cutoff)) return [percent(confidence), percent(cutoff)];
+  // Round away from the cut-off, so the text never contradicts the decision.
+  const tenths = confidence >= cutoff ? Math.ceil(confidence * 1000) : Math.floor(confidence * 1000);
+  const line = confidence >= cutoff ? Math.floor(cutoff * 1000) : Math.ceil(cutoff * 1000);
+  return [`${(tenths / 10).toFixed(1)}%`, `${(line / 10).toFixed(1)}%`];
+}
+
 /** Never shows 100%, because the model is never certain. */
 export function percent(value: number): string {
   if (value > 0.99) return 'over 99%';

@@ -1,0 +1,10 @@
+{
+  "what": "First 300 messages of the cut-off split, scored by the site's own worker and by Python with the same 4-bit model",
+  "browser": "the Claude desktop app's built-in Chromium browser, development server, 4 threads",
+  "messages": 300,
+  "same_category": 300,
+  "same_queue": 299,
+  "largest_confidence_difference": 0.0229,
+  "median_ms": 84,
+  "slowest_ms": 285
+}

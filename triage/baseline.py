@@ -28,17 +28,17 @@ def main():
     x_tune, y_tune = load_split("tune")
 
     def run(setting):
-        kind, c = setting
-        model = make_pipeline(features(kind), LogisticRegression(C=c, max_iter=1000))
+        kind, alpha = setting
+        model = make_pipeline(features(kind), LogisticRegression(alpha=alpha, max_iter=2000))
         pred = model.fit(x, y).predict(x_tune)
-        row = {"features": kind, "C": c, "accuracy": accuracy(y_tune, pred),
+        row = {"features": kind, "alpha": alpha, "accuracy": accuracy(y_tune, pred),
                "macro_f1": macro_f1(y_tune, pred, 77)}
         print(row, flush=True)
         return row, model
 
-    # Two at a time: the machine is short of memory, not cores.
-    with ThreadPoolExecutor(2) as pool:
-        runs = list(pool.map(run, product(["words", "words+chars"], [3, 10, 30])))
+    # Three at a time: the machine is short of memory, not cores.
+    with ThreadPoolExecutor(3) as pool:
+        runs = list(pool.map(run, product(["words", "words+chars"], [0.1, 0.03, 0.01, 0.003, 0.001])))
     best, model = max(runs, key=lambda r: r[0]["accuracy"])
     ARTIFACTS.mkdir(exist_ok=True)
     RESULTS.mkdir(exist_ok=True)

@@ -1,0 +1,70 @@
+{
+  "chosen": {
+    "features": "words+chars",
+    "alpha": 0.03,
+    "accuracy": 0.9,
+    "macro_f1": 0.8986101818745523
+  },
+  "tried": [
+    {
+      "features": "words",
+      "alpha": 0.1,
+      "accuracy": 0.866,
+      "macro_f1": 0.8631848146485483
+    },
+    {
+      "features": "words",
+      "alpha": 0.03,
+      "accuracy": 0.869,
+      "macro_f1": 0.8649035132436941
+    },
+    {
+      "features": "words",
+      "alpha": 0.01,
+      "accuracy": 0.87,
+      "macro_f1": 0.8663815817269417
+    },
+    {
+      "features": "words",
+      "alpha": 0.003,
+      "accuracy": 0.871,
+      "macro_f1": 0.8675615200920154
+    },
+    {
+      "features": "words",
+      "alpha": 0.001,
+      "accuracy": 0.861,
+      "macro_f1": 0.8584478384751782
+    },
+    {
+      "features": "words+chars",
+      "alpha": 0.1,
+      "accuracy": 0.897,
+      "macro_f1": 0.8955498433224052
+    },
+    {
+      "features": "words+chars",
+      "alpha": 0.03,
+      "accuracy": 0.9,
+      "macro_f1": 0.8986101818745523
+    },
+    {
+      "features": "words+chars",
+      "alpha": 0.01,
+      "accuracy": 0.9,
+      "macro_f1": 0.8983120414343105
+    },
+    {
+      "features": "words+chars",
+      "alpha": 0.003,
+      "accuracy": 0.885,
+      "macro_f1": 0.8831382060286745
+    },
+    {
+      "features": "words+chars",
+      "alpha": 0.001,
+      "accuracy": 0.892,
+      "macro_f1": 0.8879250966288199
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# PyTorch is installed separately because the right build depends on the machine:
+#   GPU: pip install torch --index-url https://download.pytorch.org/whl/cu132
+#   CPU: pip install torch --index-url https://download.pytorch.org/whl/cpu
+numpy
+pandas
+pyarrow
+pyyaml
+scikit-learn
+safetensors
+transformers
+onnx
+onnxscript
+onnxruntime
+pytest

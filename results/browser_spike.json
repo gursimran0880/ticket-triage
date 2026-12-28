@@ -11,7 +11,9 @@
   "production_build_block_8bit_4_threads": {
     "start_ms": 624,
     "median_ms_by_tokens": { "12": 104, "40": 162, "128": 320 },
-    "largest_score_gap_to_python": 0.113
+    "largest_score_gap_to_python": 0.113,
+    "page_process_private_mb": 601,
+    "page_process_peak_working_set_mb": 826
   },
   "dev_server_block_8bit_1_thread": {
     "start_ms": 2001,

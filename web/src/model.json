@@ -1,12 +1,12 @@
 {
   "url": "/model/classifier.onnx",
   "bytes": 136053563,
-  "sha256": "27c28924e01658071f2e8c376215d1bc839799f7c2630623214b154d2be4ca6a",
-  "run": "regularised",
+  "sha256": "1c46792a3a2cad959e4b71bcb372713d878710f9b8e30e31d217a5ebdfc1041d",
+  "run": "regularised_fast",
   "bits": 8,
   "maxTokens": 128,
   "temperature": 0.7426,
-  "cutoff": 0.5758,
+  "cutoff": 0.5012,
   "cutoffIsProvisional": true,
   "labels": [
     "activate_my_card",

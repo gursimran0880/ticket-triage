@@ -1,0 +1,61 @@
+{
+  "tolerance": 0.0001,
+  "inputs": {
+    "one token": {
+      "tokens": 1,
+      "worst_token_gap": 2.73191881206003e-06,
+      "largest_score_gap": 9.5367431640625e-05,
+      "same_top_token": 1.0
+    },
+    "banking message": {
+      "tokens": 16,
+      "worst_token_gap": 6.840010087216797e-07,
+      "largest_score_gap": 7.62939453125e-05,
+      "same_top_token": 1.0
+    },
+    "longest training message": {
+      "tokens": 88,
+      "worst_token_gap": 3.4546537790447474e-06,
+      "largest_score_gap": 0.0001163482666015625,
+      "same_top_token": 1.0
+    },
+    "accents, emoji and symbols": {
+      "tokens": 24,
+      "worst_token_gap": 7.990756216713635e-07,
+      "largest_score_gap": 7.62939453125e-05,
+      "same_top_token": 1.0
+    },
+    "full 1,024-token window": {
+      "tokens": 1024,
+      "worst_token_gap": 2.0424170088517712e-06,
+      "largest_score_gap": 6.866455078125e-05,
+      "same_top_token": 1.0
+    },
+    "batch of 4": {
+      "tokens": 128,
+      "worst_token_gap": 1.4544506257152534e-06,
+      "largest_score_gap": 8.392333984375e-05,
+      "same_top_token": 1.0
+    }
+  },
+  "planted_mistakes": {
+    "exact_gelu": {
+      "worst_token_gap": 0.001717722392641008,
+      "caught": true
+    },
+    "no_mask": {
+      "worst_token_gap": 0.800096333026886,
+      "caught": true
+    },
+    "untransposed_weight": {
+      "worst_token_gap": 38.62981414794922,
+      "caught": true
+    },
+    "positions_off_by_one": {
+      "worst_token_gap": 40.49559020996094,
+      "caught": true
+    }
+  },
+  "same_20_token_continuation": true,
+  "passed": true
+}

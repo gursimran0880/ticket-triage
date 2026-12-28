@@ -1,0 +1,99 @@
+{
+  "split": "cutoff",
+  "messages": 1000,
+  "target": 0.95,
+  "run": "regularised_fast",
+  "bits": 4,
+  "temperature": 0.7827,
+  "cutoff": 0.6022,
+  "gpt": {
+    "temperature": 0.7827,
+    "cutoff": 0.6022,
+    "human_share": 0.05400000000000005,
+    "auto_count": 946,
+    "auto_accuracy": 0.9503171247357294,
+    "accuracy": 0.93,
+    "auto_accuracy_95_range": [
+      0.9362,
+      0.9632
+    ],
+    "calibration_error": 0.02624345465536684,
+    "if_the_target_were": {
+      "0.95": {
+        "cutoff": 0.6022743642713132,
+        "human_share": 0.05400000000000005,
+        "auto_count": 946,
+        "auto_accuracy": 0.9503171247357294
+      },
+      "0.96": {
+        "cutoff": 0.7070089005582095,
+        "human_share": 0.07899999999999996,
+        "auto_count": 921,
+        "auto_accuracy": 0.9609120521172638
+      },
+      "0.97": {
+        "cutoff": 0.8124128897607977,
+        "human_share": 0.10699999999999998,
+        "auto_count": 893,
+        "auto_accuracy": 0.9708846584546472
+      },
+      "0.98": {
+        "cutoff": 0.8979857642446214,
+        "human_share": 0.15000000000000002,
+        "auto_count": 850,
+        "auto_accuracy": 0.98
+      },
+      "0.99": {
+        "cutoff": 0.9778265155860165,
+        "human_share": 0.29100000000000004,
+        "auto_count": 709,
+        "auto_accuracy": 0.9901269393511989
+      }
+    }
+  },
+  "baseline": {
+    "temperature": 0.7768,
+    "cutoff": 0.609,
+    "human_share": 0.08499999999999996,
+    "auto_count": 915,
+    "auto_accuracy": 0.9508196721311475,
+    "accuracy": 0.912,
+    "auto_accuracy_95_range": [
+      0.9367,
+      0.9641
+    ],
+    "calibration_error": 0.01845986132552876,
+    "if_the_target_were": {
+      "0.95": {
+        "cutoff": 0.6090134249493813,
+        "human_share": 0.08499999999999996,
+        "auto_count": 915,
+        "auto_accuracy": 0.9508196721311475
+      },
+      "0.96": {
+        "cutoff": 0.6521586618346279,
+        "human_share": 0.09899999999999998,
+        "auto_count": 901,
+        "auto_accuracy": 0.9600443951165372
+      },
+      "0.97": {
+        "cutoff": 0.7350594633305245,
+        "human_share": 0.139,
+        "auto_count": 861,
+        "auto_accuracy": 0.9709639953542393
+      },
+      "0.98": {
+        "cutoff": 0.8529056585559006,
+        "human_share": 0.18999999999999995,
+        "auto_count": 810,
+        "auto_accuracy": 0.980246913580247
+      },
+      "0.99": {
+        "cutoff": 0.9380677923990031,
+        "human_share": 0.266,
+        "auto_count": 734,
+        "auto_accuracy": 0.9904632152588556
+      }
+    }
+  }
+}

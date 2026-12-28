@@ -1,5 +1,6 @@
 import { h } from './dom';
 import model from './model.json';
+import { categoryName } from './routing';
 
 /** Everything on this page comes from the measurement files in /results. Missing files show as "not measured". */
 const files = import.meta.glob<{ default: any }>('../../results/*.json', { eager: true });
@@ -12,6 +13,7 @@ interface Scores {
   auto_accuracy?: number;
 }
 
+const points = (value: number) => (value * 100).toFixed(1);
 const share = (value?: number) => (value === undefined || value === null ? 'Not measured' : `${(value * 100).toFixed(1)}%`);
 
 function table(head: string[], rows: [string, ...string[]][], best: (row: number) => number | undefined = () => undefined) {
@@ -53,15 +55,19 @@ export function renderResults(target: HTMLElement) {
   const epoch = run?.history.find((e: any) => e.tune_accuracy === run.best_tune_accuracy);
   const shrinking = read('shrinking');
   const match = read('reference_match');
+  const offTopic = read('off_topic');
+  const hardest = final?.hardest_categories[0];
 
   target.append(h('h1', {}, 'GPT-2 against a simple baseline'));
   target.append(h('p', {}, 'Both models learned from the same 7,999 bank support messages and sort them into the same 77 categories. The baseline counts words and word parts (TF-IDF) and applies logistic regression.'));
 
   if (final) {
+    const lead = final.browser_minus_baseline;
     target.append(
-      h('p', {}, `Measured once, on ${final.messages.toLocaleString('en')} test messages neither model had seen.`),
+      h('p', {}, `Measured once, on ${final.messages.toLocaleString('en')} test messages kept aside until the end. ${final.also_in_training_file} of them also appear in the published training file; without those, both scores stay the same to one decimal place.`),
       comparison(final.baseline, final.browser),
-      h('p', { class: 'note' }, 'GPT-2 is scored in the shrunk form this site runs.'),
+      h('p', {}, `GPT-2’s lead is ${points(lead.accuracy)} points. On a different set of messages it would most likely fall between ${points(lead.accuracy_95_range[0])} and ${points(lead.accuracy_95_range[1])}.`),
+      h('p', { class: 'note' }, 'GPT-2 is scored in the shrunk form this site runs. Both models send a message to a human when their confidence is below a cut-off, chosen beforehand on 1,000 separate messages to get 95% of the rest right.'),
     );
   } else if (tuned && epoch) {
     target.append(
@@ -99,7 +105,8 @@ export function renderResults(target: HTMLElement) {
     h('h2', {}, 'Limits'),
     h('ul', {},
       h('li', {}, 'It knows banking topics in English only, and every message gets one of 77 categories.'),
-      h('li', {}, 'A message about something else can still be routed with high confidence. The cut-off catches unsure guesses, not every wrong one.'),
+      h('li', {}, 'A message about something else can still be routed. ', offTopic && `Of ${offTopic.messages} off-topic messages written for this check, GPT-2 wrongly routed ${offTopic.gpt.wrongly_routed} and the baseline ${offTopic.baseline.wrongly_routed}. The rest went to a human.`),
+      hardest && h('li', {}, `Similar categories get mixed up. The hardest is “${categoryName(hardest.label)}”, where it recognised ${Math.round(hardest.found * 100)}% of the messages.`),
       h('li', {}, 'It reads the first 128 tokens of a message, roughly 90 words.'),
       model.cutoffIsProvisional && h('li', {}, 'The cut-off for sending tickets to a human is provisional.'),
     ),

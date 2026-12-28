@@ -1,0 +1,40 @@
+{
+  "messages": 40,
+  "gpt": {
+    "wrongly_routed": 2,
+    "sent_to_human": 38,
+    "examples": [
+      {
+        "text": "The app store says my phone is too old for this game",
+        "label": "lost_or_stolen_phone",
+        "confidence": 0.816
+      },
+      {
+        "text": "Can my cat travel with me to France?",
+        "label": "country_support",
+        "confidence": 0.679
+      }
+    ]
+  },
+  "baseline": {
+    "wrongly_routed": 3,
+    "sent_to_human": 37,
+    "examples": [
+      {
+        "text": "The app store says my phone is too old for this game",
+        "label": "lost_or_stolen_phone",
+        "confidence": 0.994
+      },
+      {
+        "text": "The delivery driver left my parcel in the rain",
+        "label": "card_delivery_estimate",
+        "confidence": 0.778
+      },
+      {
+        "text": "How long should I boil an egg?",
+        "label": "pending_top_up",
+        "confidence": 0.726
+      }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "split": "test",
+  "messages": 3080,
+  "run": "regularised_fast",
+  "bits": 4,
+  "baseline": {
+    "accuracy": 0.9038961038961039,
+    "macro_f1": 0.9040438242866068,
+    "cutoff": 0.609,
+    "human_share": 0.0944805194805195,
+    "auto_count": 2789,
+    "auto_accuracy": 0.9530297597705271,
+    "calibration_error": 0.014368407133933302
+  },
+  "full": {
+    "accuracy": 0.9288961038961039,
+    "macro_f1": 0.929013531658496,
+    "cutoff": 0.6022,
+    "human_share": 0.050000000000000044,
+    "auto_count": 2926,
+    "auto_accuracy": 0.9555707450444293,
+    "calibration_error": 0.014339370130221591
+  },
+  "browser": {
+    "accuracy": 0.9298701298701298,
+    "macro_f1": 0.9299271293103816,
+    "cutoff": 0.6022,
+    "human_share": 0.05487012987012985,
+    "auto_count": 2911,
+    "auto_accuracy": 0.9563723806252147,
+    "calibration_error": 0.01594303544657931
+  },
+  "browser_minus_baseline": {
+    "accuracy": 0.025974025974025983,
+    "accuracy_95_range": [
+      0.0166,
+      0.0351
+    ],
+    "only_gpt_right": 144,
+    "only_baseline_right": 64
+  },
+  "browser_auto_accuracy_95_range": [
+    0.9489,
+    0.9637
+  ],
+  "also_in_training_file": 6,
+  "accuracy_without_copies": {
+    "baseline": 0.903708523096942,
+    "full": 0.9287573194534808,
+    "browser": 0.929733246584255
+  },
+  "cut_short_messages": 0,
+  "hardest_categories": [
+    {
+      "label": "declined_transfer",
+      "found": 0.725
+    },
+    {
+      "label": "balance_not_updated_after_bank_transfer",
+      "found": 0.775
+    },
+    {
+      "label": "topping_up_by_card",
+      "found": 0.775
+    },
+    {
+      "label": "compromised_card",
+      "found": 0.825
+    },
+    {
+      "label": "top_up_reverted",
+      "found": 0.825
+    }
+  ]
+}

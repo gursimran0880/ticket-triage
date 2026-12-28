@@ -32,6 +32,7 @@ export async function download(
   const total = Number(response.headers.get('content-length')) || 0;
   let buffer = new Uint8Array(total);
   let received = 0;
+  let reported = 0;
   const reader = response.body.getReader();
   for (;;) {
     const { done, value } = await reader.read();
@@ -43,8 +44,13 @@ export async function download(
     }
     buffer.set(value, received);
     received += value.length;
-    onProgress(received, total);
+    // Ten updates a second look smooth; one per network chunk would be thousands.
+    if (performance.now() - reported > 100) {
+      reported = performance.now();
+      onProgress(received, total);
+    }
   }
+  onProgress(received, total);
   if (total && received < total) throw new Error('Download was cut short');
   return received === buffer.length ? buffer : buffer.slice(0, received);
 }

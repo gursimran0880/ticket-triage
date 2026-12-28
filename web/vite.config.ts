@@ -12,7 +12,8 @@ export default defineConfig({
   optimizeDeps: { exclude: ['onnxruntime-web'] },
   worker: { format: 'es' },
   build: { target: 'es2022', assetsInlineLimit: 0 },
-  server: { port: 3001, strictPort: true, headers },
+  // The results page reads ../results, so the numbers shown are the numbers measured.
+  server: { port: 3001, strictPort: true, headers, fs: { allow: ['..'] } },
   preview: { port: 3001, strictPort: true, headers },
   test: { environment: 'node' },
 });

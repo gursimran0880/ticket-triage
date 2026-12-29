@@ -2,7 +2,7 @@
 
 A support inbox that sorts bank customers' messages into 77 categories and sends the ones it is unsure about to a person. The model is GPT-2 (124M), written from scratch in PyTorch, fine-tuned, shrunk to 94 MB and run in the visitor's browser, so messages never leave their device.
 
-**Live site:** not published yet.
+**Live site:** not published yet. **Model:** [gursimran0805/ticket-triage-gpt2](https://huggingface.co/gursimran0805/ticket-triage-gpt2) on Hugging Face.
 
 ![The inbox: a message the model is 50% sure about waits for a human, next to tickets it routed itself](docs/inbox.jpg)
 
@@ -67,9 +67,15 @@ flowchart TB
 
 ## Setup
 
-You need Python 3.14 and Node 22. Fine-tuning needs an NVIDIA GPU with 4 GB of memory; it took about 6 minutes on a laptop RTX 3050 Ti. The trained model is not in Git, so the steps below build it.
+**Run the site.** You only need Node 22. The browser downloads the published model.
 
-**1. Install**
+```
+cd web
+npm ci
+npm run dev                       # http://localhost:3001
+```
+
+**Rebuild the model.** You also need Python 3.14 and an NVIDIA GPU with 4 GB of memory. Fine-tuning took about 6 minutes on a laptop RTX 3050 Ti.
 
 ```
 python -m venv .venv
@@ -77,8 +83,6 @@ python -m venv .venv
 pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cu132
 pip install -r requirements.txt
 ```
-
-**2. Build the model**
 
 ```
 python scripts/download.py        # dataset and GPT-2 weights, 550 MB, checksums verified
@@ -91,15 +95,7 @@ python scripts/set_cutoff.py
 python scripts/package_model.py --run regularised_fast --bits 4
 ```
 
-These steps replace the measurement files in `results/` with your own. Expect small differences from the numbers above, because GPU training is not exactly repeatable. `scripts/final_test.py` refuses to run while `results/final_test.json` exists, so the published test result cannot be overwritten by accident.
-
-**3. Run the site**
-
-```
-cd web
-npm ci
-npm run dev                       # http://localhost:3001
-```
+The last step also points the site at your own model. These steps replace the measurement files in `results/` with yours. Expect small differences from the numbers above, because GPU training is not exactly repeatable. `scripts/final_test.py` refuses to run while `results/final_test.json` exists, so the published test result cannot be overwritten by accident.
 
 **Tests**
 

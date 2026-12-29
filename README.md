@@ -124,6 +124,10 @@ The tests need no GPU, dataset or weights. GitHub Actions runs them on every pus
 
 Not included: generated replies, user accounts and other languages.
 
+## Licence
+
+The code is under the [MIT licence](LICENSE). The dataset, weights and font keep their own licences, listed below.
+
 ## Credits
 
 - **Data:** [Banking77](https://huggingface.co/datasets/PolyAI/banking77) by PolyAI, CC BY 4.0. Introduced in Casanueva et al., "Efficient Intent Detection with Dual Sentence Encoders" (2020).

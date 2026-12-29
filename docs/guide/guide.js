@@ -91,3 +91,9 @@ function finish() {
   });
   document.documentElement.dataset.problems = JSON.stringify(bad);
 }
+
+/** Text sizes are only right once the fonts have arrived. */
+async function start() {
+  await Promise.all(['16px Sans', '16px Mono', '16px Hand', '600 16px Newsreader'].map((font) => document.fonts.load(font)));
+  finish();
+}

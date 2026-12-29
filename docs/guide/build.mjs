@@ -1,7 +1,7 @@
 /* Turns guide.html into docs/ticket-triage-guide.pdf with Chrome or Edge.
    Run "npm ci" in web/ first, because the guide uses the site's fonts:  node docs/guide/build.mjs */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -32,6 +32,9 @@ try {
   }
   const out = join(here, '..', 'ticket-triage-guide.pdf');
   run('--no-pdf-header-footer', '--generate-pdf-document-outline', `--print-to-pdf=${out}`);
+  const pdf = readFileSync(out, 'latin1');
+  const missing = ['Newsreader', 'Inter', 'DMMono', 'ReenieBeanie'].filter((font) => !pdf.includes(font));
+  if (missing.length) throw new Error(`These fonts are missing from the PDF, so build it again: ${missing.join(', ')}`);
   console.log(`Wrote ${out}`);
 } finally {
   rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });

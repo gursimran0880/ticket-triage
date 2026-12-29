@@ -1,12 +1,12 @@
 # Ticket triage
 
-A support inbox that sorts bank customers' messages into 77 categories and sends the ones it is unsure about to a person. The model is GPT-2 (124M), written from scratch in PyTorch, fine-tuned, shrunk to 94 MB and run in the visitor's browser, so messages never leave their device.
+A support inbox that sorts bank customers' messages into 77 categories and sends the ones it is unsure about to a person. The model is our own fine-tune: the code is written from scratch in PyTorch, starts from OpenAI's GPT-2 weights (124M) and is trained on bank messages. It is shrunk to 94 MB and runs in the visitor's browser, so messages never leave their device.
 
 [![Tests](https://github.com/gursimran0880/ticket-triage/actions/workflows/tests.yml/badge.svg)](https://github.com/gursimran0880/ticket-triage/actions/workflows/tests.yml)
 
 **Live site:** [gpt2-ticket-triage.pages.dev](https://gpt2-ticket-triage.pages.dev). **Model:** [gursimran0805/ticket-triage-gpt2](https://huggingface.co/gursimran0805/ticket-triage-gpt2) on Hugging Face.
 
-![The inbox: a message the model is 50% sure about waits for a human, next to tickets it routed itself](docs/inbox.jpg)
+![The ticket list: a message the model is 53% sure about is open and waiting for a human, among tickets it routed itself](docs/inbox.jpg)
 
 ## The problem
 
@@ -19,14 +19,14 @@ Support teams lose time reading each message just to decide who should answer it
 
 Measured once, on the 3,080 Banking77 test messages, after both models and their cut-offs were fixed.
 
-| | Baseline (TF-IDF + logistic regression) | GPT-2, 4-bit, as the site runs it |
+| | Baseline (TF-IDF + logistic regression) | Fine-tuned model, 4-bit, as the site runs it |
 |---|---|---|
 | Accuracy | 90.4% | **93.0%** |
 | Macro F1 | 90.4% | **93.0%** |
 | Sent to a human | 9.4% | **5.5%** |
 | Accuracy on messages handled alone | 95.3% | **95.6%** |
 
-- GPT-2's lead is 2.6 points, with a 95% range of 1.7 to 3.5. It was right on 144 messages the baseline got wrong, and the reverse happened on 64.
+- The fine-tuned model's lead is 2.6 points, with a 95% range of 1.7 to 3.5. It was right on 144 messages the baseline got wrong, and the reverse happened on 64.
 - Its main gain is fewer messages for people to read. On the messages each model handles alone, the two are about equally accurate.
 - 6 test messages also appear in the published training file. Without them, both accuracies stay the same to one decimal place.
 - Shrinking cost nothing measurable: the 496 MB version scored 92.9% on the same test.
@@ -112,9 +112,9 @@ The tests need no GPU, dataset or weights. GitHub Actions runs them on every pus
 ## Known limits
 
 - **Banking and English only.** Every message gets one of the 77 categories, even if none fits.
-- **Off-topic messages can slip through.** Of 40 written for this check, GPT-2 wrongly routed 2 and the baseline 3; the rest went to a human. Forty is too few for a precise rate.
+- **Off-topic messages can slip through.** Of 40 written for this check, the fine-tuned model wrongly routed 2 and the baseline 3; the rest went to a human. Forty is too few for a precise rate.
 - **Similar categories get mixed up.** The hardest is "Declined transfer", where it recognised 73% of the messages.
-- **The lead depends on the target.** When the cut-off was chosen, aiming for 99% instead of 95% would have sent 29.1% of messages to a human with GPT-2 and 26.6% with the baseline.
+- **The lead depends on the target.** When the cut-off was chosen, aiming for 99% instead of 95% would have sent 29.1% of messages to a human with the fine-tuned model and 26.6% with the baseline.
 - **One dataset, one training seed.** The range around the lead covers the choice of test messages, not the luck of a training run.
 - **It is heavy.** The first visit downloads 94 MB, and an earlier test build used about 600 MB of memory. The baseline file is 22 MB.
 - **Long messages are cut** at 128 tokens, roughly 90 words.
@@ -124,12 +124,12 @@ Not included: generated replies, user accounts and other languages.
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The dataset, weights and font keep their own licences, listed below.
+The code is under the [MIT licence](LICENSE). The dataset, weights and fonts keep their own licences, listed below.
 
 ## Credits
 
 - **Data:** [Banking77](https://huggingface.co/datasets/PolyAI/banking77) by PolyAI, CC BY 4.0. Introduced in Casanueva et al., "Efficient Intent Detection with Dual Sentence Encoders" (2020).
 - **Weights:** [GPT-2](https://huggingface.co/openai-community/gpt2) by OpenAI, MIT. The site includes its tokenizer files.
 - **Guide:** [LLMs-from-scratch](https://github.com/rasbt/LLMs-from-scratch) by Sebastian Raschka, code under Apache 2.0. Chapters 2 to 6 were the learning path; the code here is our own.
-- **Font:** [Hanken Grotesk](https://fonts.google.com/specimen/Hanken+Grotesk), SIL Open Font License 1.1.
+- **Fonts:** [Newsreader](https://fonts.google.com/specimen/Newsreader), [Inter](https://fonts.google.com/specimen/Inter), [DM Mono](https://fonts.google.com/specimen/DM+Mono) and [Reenie Beanie](https://fonts.google.com/specimen/Reenie+Beanie), SIL Open Font License 1.1.
 - **Libraries:** PyTorch, ONNX Runtime, scikit-learn, Hugging Face Tokenizers and Transformers, Vite and Vitest.

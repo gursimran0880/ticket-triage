@@ -2,7 +2,7 @@
 
 ## In one minute
 
-Ticket triage sorts bank customers' messages into 77 categories and sends the unsure ones to a person. The model is GPT-2 (124M), written from scratch in PyTorch and checked against Hugging Face's version. It is fine-tuned on 7,999 messages, shrunk from 496 MB to 94 MB and run in the browser.
+Ticket triage sorts bank customers' messages into 77 categories and sends the unsure ones to a person. The model code is written from scratch in PyTorch, loads OpenAI's GPT-2 weights (124M) and was checked against Hugging Face's version. It is then fine-tuned on 7,999 messages, shrunk from 496 MB to 94 MB and run in the browser.
 
 On 3,080 test messages, scored once, it got 93.0% right against 90.4% for TF-IDF with logistic regression. It sent 5.5% of messages to a human against 9.4%, at about the same accuracy on the rest.
 
@@ -60,7 +60,7 @@ Two details I would volunteer. Six test messages also appear in the published tr
 
 It is unlikely to be chance in the choice of messages. Resampling the test messages 5,000 times gives a range of 1.7 to 3.5 points. But that covers one dataset and one training seed, so I would repeat the training with several seeds before claiming more.
 
-Whether it is worth it depends on the team. GPT-2 sends about 40% fewer messages to people, but it is a 94 MB download against a 22 MB file. If the target were 99% right instead of 95%, the baseline would have sent fewer messages to people on the held-out data. I would start with the baseline if speed and simplicity mattered most.
+Whether it is worth it depends on the team. The fine-tuned model sends about 40% fewer messages to people, but it is a 94 MB download against a 22 MB file. If the target were 99% right instead of 95%, the baseline would have sent fewer messages to people on the held-out data. I would start with the baseline if speed and simplicity mattered most.
 
 ### 7. How do you turn a score into a decision someone can trust?
 
@@ -80,7 +80,7 @@ For privacy, I switched off every server with the page open, and new messages we
 
 ### 10. What would go wrong in production, and what would you do next?
 
-- **Off-topic messages:** GPT-2 wrongly routed 2 of 40. I would add a "none of these" class trained on real examples.
+- **Off-topic messages:** the fine-tuned model wrongly routed 2 of 40. I would add a "none of these" class trained on real examples.
 - **New products and wording:** accuracy would drift. I would use the corrections people make as new training data, and check a random sample of automatically routed messages.
 - **Similar categories:** "Declined transfer" was recognised 73% of the time. I would look at which categories it is confused with, and ask whether the team needs them separate.
 - **Older phones:** the model needs about 600 MB of memory. I would test real devices, then try a smaller model.

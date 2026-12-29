@@ -3,43 +3,55 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="A support inbox that routes messages with a GPT-2 model running in your browser." />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="A support inbox that routes messages with our own fine-tuned model, running in your browser." />
+    <meta name="color-scheme" content="light" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <title>Ticket triage</title>
   </head>
   <body>
-    <header>
-      <a class="name" href="#inbox">Ticket triage</a>
-      <nav aria-label="Pages">
-        <a href="#inbox">Inbox</a>
-        <a href="#results">Results</a>
-      </nav>
-    </header>
     <main>
       <section id="inbox" aria-labelledby="inbox-title">
-        <h1 id="inbox-title" class="hidden-title">Support inbox</h1>
-        <div id="model"></div>
-        <div class="list">
-          <form id="compose">
-            <label for="message">Try a message a bank customer might send</label>
-            <textarea id="message" rows="2" placeholder="My card payment was declined at the shop"></textarea>
-            <button class="primary">Route message</button>
-          </form>
-          <div id="filters" role="group" aria-label="Show tickets">
-            <button data-filter="all">All <span class="figure"></span></button>
-            <button data-filter="human">Needs a human <span class="figure"></span></button>
-            <button data-filter="routed">Routed <span class="figure"></span></button>
+        <div class="band">
+          <div class="copy">
+            <p class="label">Ticket triage</p>
+            <h1 id="inbox-title">Try a message a bank customer might send</h1>
+            <p id="promise" class="lead"></p>
+            <form id="compose">
+              <label for="message">Your message</label>
+              <textarea id="message" rows="2" placeholder="My card payment was declined at the shop"></textarea>
+              <button>Route message</button>
+            </form>
+          </div>
+        </div>
+        <div class="column">
+          <h2>Tickets</h2>
+          <div class="pinned">
+            <div id="filters" role="group" aria-label="Show tickets">
+              <button data-filter="all">All <span class="figure"></span></button>
+              <button data-filter="human">Needs a human <span class="figure"></span></button>
+              <button data-filter="routed">Routed <span class="figure"></span></button>
+            </div>
           </div>
           <ul id="tickets"></ul>
-        </div>
-        <div class="reader">
-          <button id="back">Back to inbox</button>
-          <article id="detail" tabindex="-1" aria-label="Selected ticket"></article>
         </div>
       </section>
       <section id="results" hidden></section>
     </main>
+    <aside id="model" class="bar" aria-label="Model"></aside>
+    <aside id="try" class="bar" aria-label="Try the model" hidden>
+      <div class="about">
+        <p>Try it on your own message</p>
+        <p class="note">It runs on your device, so messages never leave it.</p>
+      </div>
+      <a class="button" href="#inbox">Open the inbox</a>
+    </aside>
+    <footer>
+      <p class="name">Ticket triage</p>
+      <nav aria-label="Pages">
+        <a href="#inbox">Inbox</a>
+        <a href="#results">Results</a>
+      </nav>
+    </footer>
     <p id="announcer" class="hidden-title" aria-live="polite"></p>
     <noscript>This page needs JavaScript, because the model runs in your browser.</noscript>
     <script type="module" src="/src/main.ts"></script>

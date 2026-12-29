@@ -43,6 +43,8 @@ beforeEach(async () => {
   await import('../src/main');
 });
 
+const openTicket = (id: number) => $(`[data-ticket="${id}"]`).click();
+
 test('asks before a large download, and downloads once', () => {
   expect(count('load')).toBe(0);
   expect($('#model').textContent).toContain('94 MB');
@@ -66,28 +68,35 @@ test('a message typed before the model is ready is routed once it is', () => {
 test('an unsure message waits for a human, who can choose and undo', () => {
   reply({ type: 'ready', threads: 4 });
   answer(1, 'card_arrival', UNSURE);
-  expect($('#detail h2').textContent).toBe('Needs a human');
   $('[data-filter=human]').click();
   expect(tickets()).toHaveLength(1);
+  openTicket(1);
+  expect($('#detail .decision').textContent).toBe('Needs a human');
   $('.guesses button').click();
-  expect($('#detail h2').textContent).toBe('Card arrival');
-  expect(tickets()).toHaveLength(0);
+  expect($('#detail .decision').textContent).toBe('Card arrival');
+  expect($('[data-filter=human]').textContent).toBe('Needs a human 0');
+  expect(tickets()).toHaveLength(1); // still open, so the choice can be undone
   button('Undo my choice').click();
-  expect(tickets()).toHaveLength(1);
+  expect($('[data-filter=human]').textContent).toBe('Needs a human 1');
+  $('.guesses button').click();
+  openTicket(1);
+  expect(tickets()).toHaveLength(0);
 });
 
 test('the category menu moves a ticket only when its button is pressed', () => {
   reply({ type: 'ready', threads: 4 });
   answer(1, 'card_arrival', UNSURE);
+  openTicket(1);
   const menu = $<HTMLSelectElement>('#other');
   expect(button('Move ticket').hasAttribute('disabled')).toBe(true);
   menu.value = 'age_limit';
   menu.dispatchEvent(new Event('change'));
   answer(2, 'lost_or_stolen_card', SURE); // another ticket finishing must not reset the menu
-  expect($<HTMLSelectElement>('#other').value).toBe('age_limit');
-  expect($('#detail h2').textContent).toBe('Needs a human');
+  expect($('#other')).toBe(menu);
+  expect(menu.value).toBe('age_limit');
+  expect($('#detail .decision').textContent).toBe('Needs a human');
   button('Move ticket').click();
-  expect($('#detail h2').textContent).toBe('Age limit');
+  expect($('#detail .decision').textContent).toBe('Age limit');
 });
 
 test('typed HTML is shown as text and an empty message is ignored', () => {
@@ -96,7 +105,7 @@ test('typed HTML is shown as text and an empty message is ignored', () => {
   expect(tickets()).toHaveLength(before);
   send('<img src=x onerror=alert(1)>');
   expect(document.querySelector('main img')).toBeNull();
-  expect($('#detail blockquote').textContent).toBe('<img src=x onerror=alert(1)>');
+  expect($('.ticket[aria-expanded=true] .text').textContent).toBe('<img src=x onerror=alert(1)>');
 });
 
 test('a failed download keeps the message and can be tried again', () => {
@@ -140,6 +149,25 @@ test('a normal start is never restarted', () => {
   } finally {
     vi.useRealTimers();
   }
+});
+
+test('one ticket is open at a time, and its category lights up in the band', () => {
+  reply({ type: 'ready', threads: 4 });
+  answer(4, 'card_swallowed', SURE);
+  answer(7, 'change_pin', SURE);
+  const lit = () => [...document.querySelectorAll('#inbox .handwriting:not(.few) .lit')].map((name) => name.textContent);
+  openTicket(4);
+  expect(lit()).toEqual(['Card swallowed']);
+  openTicket(7);
+  expect(lit()).toEqual(['Change PIN']);
+  expect(document.querySelectorAll('.answer')).toHaveLength(1);
+  openTicket(7);
+  expect(document.querySelectorAll('.answer, .lit')).toHaveLength(0);
+});
+
+test('every handwritten name is one of the model’s categories', async () => {
+  const { written } = await import('../src/band');
+  expect(written.filter((label) => !model.labels.includes(label))).toEqual([]);
 });
 
 test('the results page shows the final test, not the tuning numbers', () => {

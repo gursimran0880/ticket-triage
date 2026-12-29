@@ -74,7 +74,7 @@ Each group of 32 weights is stored as 4-bit whole numbers plus one ordinary scal
 
 ### 9. What happens in the browser, and how do you know messages stay there?
 
-A web worker downloads the model, checks its SHA-256 and saves it for the next visit. It splits the message into tokens with our TypeScript tokenizer and runs the model with ONNX Runtime on up to 4 threads. The page stays responsive because the work is off the main thread. On 300 messages the browser chose the same category as Python every time, with a median of 84 ms on my laptop.
+A web worker downloads the model, checks its SHA-256 and saves it for the next visit. It splits the message into tokens with our TypeScript tokenizer and runs the model with ONNX Runtime on up to 4 threads. The page stays responsive because the work is off the main thread. If the threads do not start within 20 seconds, it starts over with one. I added that after seeing one browser stall there forever without an error. On 300 messages the browser chose the same category as Python every time, with a median of 84 ms on my laptop.
 
 For privacy, I switched off every server with the page open, and new messages were still routed. All download calls in the shipped code fetch only the site's own files or the model.
 

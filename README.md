@@ -63,7 +63,7 @@ flowchart TB
 | Model in the browser | [`web/src/model.worker.ts`](web/src/model.worker.ts), [`web/src/tokenizer.ts`](web/src/tokenizer.ts) |
 | Inbox and results page | [`web/src/main.ts`](web/src/main.ts), [`web/src/results.ts`](web/src/results.ts) |
 
-[INTERVIEW.md](INTERVIEW.md) explains the design choices and the hardest problems.
+[INTERVIEW.md](INTERVIEW.md) explains the design choices and the hardest problems. [docs/publishing.md](docs/publishing.md) covers hosting.
 
 ## Setup
 
@@ -120,7 +120,7 @@ The tests need no GPU, dataset or weights. GitHub Actions runs them on every pus
 - **One dataset, one training seed.** The range around the lead covers the choice of test messages, not the luck of a training run.
 - **It is heavy.** The first visit downloads 94 MB, and an earlier test build used about 600 MB of memory. The baseline file is 22 MB.
 - **Long messages are cut** at 128 tokens, roughly 90 words.
-- **Tested in Chromium on one Windows laptop.** Firefox, Safari and real phones are untested.
+- **Tested in Chrome and Edge on one Windows laptop.** Firefox, Safari and real phones are untested.
 
 Not included: generated replies, user accounts and other languages.
 

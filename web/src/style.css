@@ -26,6 +26,7 @@ button, select {
   background: var(--surface); cursor: pointer;
 }
 button:hover { background: var(--raised); }
+button:disabled { color: var(--soft); background: none; cursor: default; }
 .primary { border-color: transparent; background: var(--auto); color: var(--on-auto); font-weight: 600; white-space: nowrap; }
 .primary:hover { background: color-mix(in oklab, var(--auto) 88%, var(--ink)); }
 :focus-visible { outline: 3px solid var(--auto); outline-offset: 2px; }
@@ -97,7 +98,7 @@ h3 { font-size: 1rem; }
 .guesses li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.5rem; }
 .guesses li + li { margin-top: 0.35rem; }
 .other { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
-.other select { max-width: 100%; }
+.other select { flex: 0 1 18rem; min-width: 0; max-width: 100%; }
 
 #results { display: grid; gap: 1rem; max-width: 46rem; padding-top: 1rem; }
 #results h1 { font-size: 1.9rem; line-height: 1.2; text-wrap: balance; }
@@ -109,7 +110,7 @@ h3 { font-size: 1rem; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 0.7rem 1rem; text-align: right; font-variant-numeric: tabular-nums; }
 th:first-child { text-align: left; font-weight: 400; }
-thead th { font-weight: 600; color: var(--soft); }
+thead th { font-weight: 600; color: var(--soft); white-space: nowrap; }
 tbody tr { border-top: 1px solid var(--line); }
 td.best { font-weight: 700; color: var(--auto); }
 

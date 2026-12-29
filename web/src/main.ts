@@ -30,12 +30,16 @@ type Filter = 'all' | 'human' | 'routed';
 const megabytes = (bytes: number) => Math.round(bytes / 1e6);
 const size = `${megabytes(model.bytes)} MB`;
 const LIMIT = 2000;
+const categories = model.labels
+  .map((label): [string, string] => [label, categoryName(label)])
+  .sort((a, b) => a[1].localeCompare(b[1]));
 
 let nextId = 1;
 const tickets: Ticket[] = samples.map((text) => ({ id: nextId++, text, sample: true }));
 let state: ModelState = { step: 'idle' };
 let filter: Filter = 'all';
 let selected: number | undefined = tickets[0].id;
+let shownDetail = '';
 let readingOnPhone = false; // on narrow screens the open ticket covers the list
 
 const worker = new Worker(new URL('./model.worker.ts', import.meta.url), { type: 'module' });
@@ -196,6 +200,10 @@ function renderDetail() {
   element('inbox').classList.toggle('reading', readingOnPhone);
   const t = tickets.find((ticket) => ticket.id === selected);
   const body = element('detail');
+  // Other tickets finishing must not rebuild this panel and reset a menu someone is using.
+  const now = JSON.stringify([t?.id, t?.assigned, t?.error, t?.ms, state.step === 'ready']);
+  if (now === shownDetail) return;
+  shownDetail = now;
   if (!t) return body.replaceChildren(h('p', { class: 'empty' }, 'Choose a ticket to read it.'));
 
   const parts: Node[] = [
@@ -235,11 +243,13 @@ function renderDetail() {
     if (t.assigned) {
       parts.push(h('button', { onclick: () => assign(t, undefined) }, 'Undo my choice'));
     } else {
-      const picker = h('select', { id: 'other', onchange: (e: Event) => assign(t, (e.target as HTMLSelectElement).value) },
+      // Moving needs its own button: a select changes on every arrow key, before the person has decided.
+      const move = h('button', { disabled: true, onclick: () => assign(t, picker.value) }, 'Move ticket');
+      const picker: HTMLSelectElement = h('select', { id: 'other', onchange: () => (move.disabled = false) },
         h('option', { value: '', selected: true, disabled: true }, 'All 77 categories'),
-        ...[...model.labels].sort().map((label) => h('option', { value: label }, categoryName(label))),
+        ...categories.map(([label, name]) => h('option', { value: label }, name)),
       );
-      parts.push(h('label', { for: 'other', class: 'other' }, human ? 'Something else' : 'Wrong category? Move it', picker));
+      parts.push(h('div', { class: 'other' }, h('label', { for: 'other' }, human ? 'Something else' : 'Wrong category?'), picker, move));
     }
     if (t.truncated) parts.push(h('p', { class: 'note' }, `This message is long, so the model read only the first ${model.maxTokens} tokens (roughly 90 words).`));
     if (t.ms) parts.push(h('p', { class: 'note figure' }, `${human ? 'Read' : 'Routed'} in ${(t.ms / 1000).toFixed(2)} seconds on this device`));
@@ -298,7 +308,9 @@ renderModel();
 renderInbox();
 showPage();
 // A returning visitor already has the model, so start without asking for a download.
-self.caches?.open('ticket-triage-models')
+// Inside a promise chain, because merely touching `caches` throws where storage is blocked.
+Promise.resolve()
+  .then(() => caches.open('ticket-triage-models'))
   .then((cache) => cache.match(`/cached-model/${model.sha256}`))
   .then((saved) => saved && loadModel())
   .catch(() => undefined);

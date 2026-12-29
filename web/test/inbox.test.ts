@@ -8,7 +8,8 @@ import type { FromWorker, ToWorker } from '../src/protocol';
 const html = readFileSync('index.html', 'utf8').match(/<body>([\s\S]*)<script/)![1];
 let posted: ToWorker[];
 let stopped: number;
-let worker: { onmessage: (e: { data: FromWorker }) => void };
+let started: number;
+let worker: { onmessage: (e: { data: FromWorker }) => void; onerror: (e: { message: string }) => void };
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const tickets = () => [...document.querySelectorAll<HTMLElement>('.ticket')];
@@ -31,12 +32,14 @@ beforeEach(async () => {
   vi.resetModules();
   posted = [];
   stopped = 0;
+  started = 0;
   document.body.innerHTML = html;
   location.hash = '';
   vi.stubGlobal('scrollTo', () => {});
   vi.stubGlobal('Worker', class {
     onmessage = () => {};
-    constructor() { worker = this; }
+    onerror = () => {};
+    constructor() { worker = this; started++; }
     postMessage(message: ToWorker) { posted.push(message); }
     terminate() { stopped++; }
   });
@@ -116,6 +119,25 @@ test('a failed download keeps the message and can be tried again', () => {
   expect(tickets()[0].textContent).toContain('Where is my card?');
   button('Try again').click();
   expect(count('load')).toBe(2);
+});
+
+test('after the model’s script fails to arrive, trying again uses a fresh worker', () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  button('Download model').click();
+  worker.onerror({ message: '' });
+  expect($('#model [role=alert]').textContent).toContain('didn’t finish downloading');
+  button('Try again').click();
+  expect([started, stopped, count('load')]).toEqual([2, 1, 2]);
+  reply({ type: 'ready', threads: 4 });
+  expect($('#model').textContent).toContain('Model running');
+});
+
+test('a script that fails before anyone asks for the model shows no error', () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  worker.onerror({ message: '' });
+  expect($('#model').textContent).toContain('Download model');
+  button('Download model').click();
+  expect([started, count('load')]).toEqual([2, 1]);
 });
 
 test('a model that never finishes starting is restarted once, with one thread', () => {

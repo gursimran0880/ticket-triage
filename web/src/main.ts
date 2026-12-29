@@ -56,6 +56,7 @@ const rows = new Map<number, Row>();
 
 const START_LIMIT = 20_000; // ms
 let worker = startWorker();
+let workerBroken = false;
 let startTimer: ReturnType<typeof setTimeout> | undefined;
 let oneThread = false;
 const post = (message: ToWorker) => worker.postMessage(message);
@@ -67,6 +68,11 @@ const shows: Record<Filter, (t: Ticket) => boolean> = { all: () => true, human: 
 
 function loadModel() {
   if (state.step !== 'idle' && state.step !== 'failed') return;
+  if (workerBroken) {
+    worker.terminate();
+    worker = startWorker();
+    workerBroken = false;
+  }
   state = { step: 'loading', received: 0 };
   post({ type: 'load', singleThread: oneThread });
   renderModel();
@@ -79,7 +85,10 @@ function startWorker() {
   next.onerror = (event) => {
     console.error('Worker error:', event.message);
     clearTimeout(startTimer);
-    state = { step: 'failed', reason: 'start' };
+    workerBroken = true;
+    if (state.step === 'idle') return; // nobody has asked for the model yet, and asking starts a new worker
+    // Before the model starts, the likely cause is the connection: the worker's own script didn't arrive.
+    state = { step: 'failed', reason: state.step === 'loading' ? 'download' : 'start' };
     renderModel();
     renderInbox();
   };

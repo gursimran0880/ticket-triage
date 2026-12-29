@@ -4,7 +4,7 @@ The code goes to GitHub, the 94 MB model to Hugging Face and the site to Cloudfl
 
 | | Published at |
 |---|---|
-| Site | https://gpt2-ticket-triage.pages.dev |
+| Site | https://ticket-triage-app.pages.dev |
 | Code | https://github.com/gursimran0880/ticket-triage |
 | Model | https://huggingface.co/gursimran0805/ticket-triage |
 

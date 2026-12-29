@@ -4,7 +4,7 @@ A support inbox that sorts bank customers' messages into 77 categories and sends
 
 [![Tests](https://github.com/gursimran0880/ticket-triage/actions/workflows/tests.yml/badge.svg)](https://github.com/gursimran0880/ticket-triage/actions/workflows/tests.yml)
 
-**Live site:** [gpt2-ticket-triage.pages.dev](https://gpt2-ticket-triage.pages.dev). **Model:** [gursimran0805/ticket-triage](https://huggingface.co/gursimran0805/ticket-triage) on Hugging Face.
+**Live site:** [ticket-triage-app.pages.dev](https://ticket-triage-app.pages.dev). **Model:** [gursimran0805/ticket-triage](https://huggingface.co/gursimran0805/ticket-triage) on Hugging Face.
 
 ![The ticket list: a message the model is 53% sure about is open and waiting for a human, among tickets it routed itself](docs/inbox.jpg)
 

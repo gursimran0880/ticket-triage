@@ -17,6 +17,7 @@ tags:
 
 GPT-2 (124M) fine-tuned to sort English banking messages into the 77 categories of Banking77, then shrunk to a 94 MB ONNX file that runs in a web browser. It was made for a support inbox that sends unsure messages to a person.
 
+- **Try it:** https://gpt2-ticket-triage.pages.dev
 - **Code, method and full results:** https://github.com/GITHUB_USER/ticket-triage
 
 ## Results

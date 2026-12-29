@@ -2,7 +2,9 @@
 
 A support inbox that sorts bank customers' messages into 77 categories and sends the ones it is unsure about to a person. The model is GPT-2 (124M), written from scratch in PyTorch, fine-tuned, shrunk to 94 MB and run in the visitor's browser, so messages never leave their device.
 
-**Live site:** not published yet. **Model:** [gursimran0805/ticket-triage-gpt2](https://huggingface.co/gursimran0805/ticket-triage-gpt2) on Hugging Face.
+[![Tests](https://github.com/gursimran0880/ticket-triage/actions/workflows/tests.yml/badge.svg)](https://github.com/gursimran0880/ticket-triage/actions/workflows/tests.yml)
+
+**Live site:** [gpt2-ticket-triage.pages.dev](https://gpt2-ticket-triage.pages.dev). **Model:** [gursimran0805/ticket-triage-gpt2](https://huggingface.co/gursimran0805/ticket-triage-gpt2) on Hugging Face.
 
 ![The inbox: a message the model is 50% sure about waits for a human, next to tickets it routed itself](docs/inbox.jpg)
 

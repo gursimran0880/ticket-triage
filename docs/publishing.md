@@ -2,7 +2,13 @@
 
 The code goes to GitHub, the 94 MB model to Hugging Face and the site to Cloudflare Pages. All three are free for public projects and need no payment card. No key is stored in this repository.
 
-Order matters: the site needs the model's final address, and Cloudflare builds from GitHub.
+| | Published at |
+|---|---|
+| Site | https://gpt2-ticket-triage.pages.dev |
+| Code | https://github.com/gursimran0880/ticket-triage |
+| Model | https://huggingface.co/gursimran0805/ticket-triage-gpt2 |
+
+The steps below start from nothing. Order matters: the site needs the model's final address, and Cloudflare builds from GitHub.
 
 ## 1. Model: Hugging Face
 

@@ -6,7 +6,7 @@ The code goes to GitHub, the 94 MB model to Hugging Face and the site to Cloudfl
 |---|---|
 | Site | https://gpt2-ticket-triage.pages.dev |
 | Code | https://github.com/gursimran0880/ticket-triage |
-| Model | https://huggingface.co/gursimran0805/ticket-triage-gpt2 |
+| Model | https://huggingface.co/gursimran0805/ticket-triage |
 
 The steps below start from nothing. Order matters: the site needs the model's final address, and Cloudflare builds from GitHub.
 
@@ -15,13 +15,13 @@ The steps below start from nothing. Order matters: the site needs the model's fi
 ```
 hf auth login                     # opens the browser to sign in
 python scripts/prepare_upload.py --hf-user HF_USER --github-user GITHUB_USER
-hf upload HF_USER/ticket-triage-gpt2 artifacts/huggingface .
+hf upload HF_USER/ticket-triage artifacts/huggingface .
 ```
 
 Then set `url` in `web/src/model.json` to the uploaded version, using the commit ID rather than `main`:
 
 ```
-https://huggingface.co/HF_USER/ticket-triage-gpt2/resolve/COMMIT_ID/classifier.onnx
+https://huggingface.co/HF_USER/ticket-triage/resolve/COMMIT_ID/classifier.onnx
 ```
 
 With a fixed version, a later upload cannot break the site. The browser also refuses a file that does not match the `sha256` in `model.json`.

@@ -1,5 +1,5 @@
 {
-  "url": "https://huggingface.co/gursimran0805/ticket-triage-gpt2/resolve/c9289b234745c79fe2dd3317f21786547683a46d/classifier.onnx",
+  "url": "https://huggingface.co/gursimran0805/ticket-triage/resolve/c9289b234745c79fe2dd3317f21786547683a46d/classifier.onnx",
   "bytes": 93586187,
   "sha256": "7d9df58adaaddd9c5777961bbd17a20b1f8f76a51f9283d198304b9e7731d0be",
   "run": "regularised_fast",

@@ -13,9 +13,9 @@ tags:
 - intent-classification
 ---
 
-# Ticket triage: GPT-2 for bank support messages
+# Ticket triage
 
-GPT-2 (124M) fine-tuned to sort English banking messages into the 77 categories of Banking77, then shrunk to a 94 MB ONNX file that runs in a web browser. It was made for a support inbox that sends unsure messages to a person.
+Our own fine-tune of GPT-2 (124M). It sorts English banking messages into the 77 categories of Banking77 and is shrunk to a 94 MB ONNX file that runs in a web browser. It was made for a support inbox that sends unsure messages to a person.
 
 - **Try it:** https://gpt2-ticket-triage.pages.dev
 - **Code, method and full results:** https://github.com/GITHUB_USER/ticket-triage
@@ -48,7 +48,7 @@ import onnxruntime as ort
 from huggingface_hub import hf_hub_download
 from tokenizers import Tokenizer
 
-repo = "HF_USER/ticket-triage-gpt2"
+repo = "HF_USER/ticket-triage"
 rule = json.load(open(hf_hub_download(repo, "triage.json")))
 model = ort.InferenceSession(hf_hub_download(repo, "classifier.onnx"))
 tokenizer = Tokenizer.from_pretrained("openai-community/gpt2")

@@ -14,7 +14,7 @@ def export_onnx(model, path: Path):
     """Write the full-precision ONNX file, with free batch size and message length."""
     model = model.cpu().eval()
     # Two rows and seven tokens: a size of 1 would be baked in as a constant.
-    ids = torch.randint(0, 50257, (2, 7))
+    ids = torch.randint(0, model.gpt.cfg.vocab_size, (2, 7))
     last = torch.tensor([6, 4])
     batch, steps = torch.export.Dim("batch"), torch.export.Dim("steps", max=model.gpt.cfg.context_length)
     path.parent.mkdir(parents=True, exist_ok=True)

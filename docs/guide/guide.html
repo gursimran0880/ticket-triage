@@ -523,25 +523,22 @@ flow('f-private', {
 <section class="page" id="publish">
   <p class="label">Part 3: behind the scenes</p>
   <h2>How a change reaches the website</h2>
-  <p class="lead">Nobody copies files to the website by hand. We save a change to GitHub, and the rest happens by itself.</p>
-  <div class="flow" id="f-pub" style="height:510px"></div>
-  <p>The model itself rarely changes, so it lives apart from the code. The website asks for one exact version, which means a newer upload can’t break it by surprise.</p>
-  <div class="like"><b>Like a bakery</b><p>GitHub keeps the recipe and Cloudflare bakes the bread. Each time the recipe changes, a fresh loaf goes on the shelf.</p></div>
-  <div class="deep"><p class="label">For the curious</p><p>The tests run on GitHub Actions and need no graphics card, data or model. Today a failed test warns us but doesn’t stop Cloudflare from publishing, because both start from the same push. That is a sensible next thing to improve. Setup steps: <code>docs/publishing.md</code>.</p></div>
+  <p class="lead">Nobody copies files to the website by hand. We send a change to GitHub, and if it passes every test, the rest happens by itself.</p>
+  <div class="flow" id="f-pub" style="height:556px"></div>
+  <div class="like"><b>Like a bakery</b><p>GitHub keeps the recipe and tastes every change to it. Only a recipe that passes goes to Cloudflare, which bakes the bread.</p></div>
+  <div class="deep"><p class="label">For the curious</p><p>The tests run on GitHub Actions. When both test jobs pass on <code>main</code>, a third job moves the <code>live</code> branch forward, and Cloudflare publishes only that branch. We proved it with tests that failed on purpose. The model lives apart from the code, and the site asks for one exact version of it. Setup: <code>docs/publishing.md</code>.</p></div>
 </section>
 <script>
 flow('f-pub', {
-  a: [202, 0, 270, 64, '', '<b>We change the code</b>and test it on the laptop'],
-  b: [202, 104, 270, 64, 'dark', '<b>We send it to GitHub</b>This is called a “push”'],
-  c1: [0, 222, 306, 84, '', '<b>GitHub checks it</b>62 automatic tests: 28 for the model’s code, 34 for the website’s'],
-  c2: [368, 222, 306, 84, '', '<b>Cloudflare builds it</b>It packs the code into small files a browser can load'],
-  d1: [68, 340, 170, 104, 'diamond', '<b>Did all of them pass?</b>'],
-  e2: [396, 366, 250, 72, 'dark', '<b>The new website is live</b>ticket-triage-app.pages.dev'],
-  ok: [0, 472, 100, 38, 'grey pill', '<b>Green tick</b>'],
-  no: [206, 472, 100, 38, 'dash pill', '<b>Red cross</b>'],
-  h: [400, 456, 250, 50, 'hand', 'a minute or two after the push'],
-}, [['a', 'b'], ['b', 'c1'], ['b', 'c2'], ['c1', 'd1'], ['c2', 'e2'],
-  ['d1', 'ok', { from: 'l', to: 't' }], ['d1', 'no', { from: 'r', to: 't' }]]);
+  a: [0, 0, 270, 70, '', '<b>1. We change the code</b>and test it on the laptop'],
+  b: [404, 0, 270, 70, 'dark', '<b>2. We send it to GitHub</b>This is called a “push”'],
+  c: [202, 108, 270, 84, '', '<b>3. GitHub checks it</b>62 automatic tests: 28 for the model’s code, 34 for the website’s'],
+  d: [227, 224, 220, 112, 'diamond', '<b>Did every test pass?</b>'],
+  no: [0, 368, 262, 84, 'dash', '<b>The website stays as it was</b>Visitors notice nothing. We fix the problem and try again.'],
+  yes: [412, 368, 262, 84, '', '<b>4. Cloudflare builds it</b>It packs the code into small files a browser can load'],
+  live: [412, 484, 262, 72, 'dark', '<b>5. The new website is live</b>ticket-triage-app.pages.dev'],
+  h: [0, 490, 330, 60, 'hand', 'like a guard at the door: nothing gets past without a pass'],
+}, [['a', 'b'], ['b', 'c', { from: 'b', to: 't' }], ['c', 'd'], ['d', 'no', { from: 'l', to: 't', label: 'No', at: [131, 322] }], ['d', 'yes', { from: 'r', to: 't', label: 'Yes', at: [543, 322] }], ['yes', 'live']]);
 </script>
 
 <section class="page" id="folders">
@@ -627,7 +624,6 @@ flow('f-pub', {
     <li>Teach it a 78th choice, “none of these”, using real off-topic messages.</li>
     <li>Repeat the teaching several times, to see how much luck was involved.</li>
     <li>Try it on real phones, then test a smaller model.</li>
-    <li>Stop a change from going live when a test fails.</li>
   </ol>
 </section>
 
@@ -682,6 +678,6 @@ flow('f-pub', {
   <p class="small" style="margin-top:auto"><strong>Thanks to</strong> PolyAI for Banking77 (CC BY 4.0), OpenAI for GPT-2 (MIT), and Sebastian Raschka, whose <em>LLMs-from-scratch</em> was the learning path. The fonts are Newsreader, Inter, DM Mono and Reenie Beanie (SIL Open Font License).</p>
 </section>
 
-<script>finish();</script>
+<script>start();</script>
 </body>
 </html>

@@ -32,10 +32,10 @@ Create an empty public repository named `ticket-triage`, with no README, licence
 
 ```
 git remote add origin https://github.com/GITHUB_USER/ticket-triage.git
-git push -u origin main
+git push -u origin main main:live
 ```
 
-The tests start by themselves. Wait for both jobs to pass.
+The tests start by themselves. Wait for them to pass.
 
 ## 3. Site: Cloudflare Pages
 
@@ -43,14 +43,18 @@ In the dashboard, open **Workers & Pages**, choose **Create application**, follo
 
 | Setting | Value |
 |---|---|
-| Production branch | `main` |
+| Production branch | `live` |
 | Framework preset | None |
 | Build command | `npm run build` |
 | Build output directory | `dist` |
 | Root directory (under advanced) | `web` |
 | Environment variables | none |
 
-The Node version comes from `web/.node-version`, and `web/public/_headers` turns on multi-threading. Every later push to `main` publishes the site again.
+The Node version comes from `web/.node-version`, and `web/public/_headers` turns on multi-threading.
+
+After the first build, open **Settings**, **Build**, **Branch control** and set the preview branches to **None**. Otherwise Cloudflare also builds a preview of every push to `main`.
+
+**Later changes publish themselves, but only after the tests pass.** Push to `main` as usual. When both test jobs pass, the `publish` job in [`tests.yml`](../.github/workflows/tests.yml) moves `live` to the same commit, and Cloudflare builds that branch. If a test fails, `live` doesn't move and the site stays as it was. Never push to `live` by hand, because that skips the tests.
 
 ## 4. Check the public site
 

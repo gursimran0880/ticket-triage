@@ -44,3 +44,17 @@ jobs:
       - run: npm run build
       - name: Every file fits Cloudflare Pages' 25 MiB limit
         run: test -z "$(find dist -type f -size +25600k -print | tee /dev/stderr)"
+
+  # Cloudflare publishes the "live" branch. Moving it here, after both jobs pass, keeps a broken change off the site.
+  publish:
+    needs: [python, web]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      # Without "force", GitHub refuses to move the branch back to an older version.
+      - run: gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/live" -f sha="$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}

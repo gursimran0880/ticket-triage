@@ -109,7 +109,7 @@ cd web
 npm test
 ```
 
-The tests need no GPU, dataset or weights. GitHub Actions runs them on every push.
+The tests need no GPU, dataset or weights. GitHub Actions runs them on every push, and the site updates only if they all pass.
 
 ## Known limits
 

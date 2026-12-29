@@ -28,9 +28,10 @@ def test_the_site_uses_the_model_and_cutoff_that_were_tested():
     assert (site["run"], site["bits"]) == (final["run"], final["bits"]) == (rule["run"], rule["bits"])
 
 
-def test_readme_table_shows_the_measured_numbers():
+@pytest.mark.parametrize("page", ["README.md", "huggingface/README.md"])
+def test_published_tables_show_the_measured_numbers(page):
     final = read("final_test")
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme = (ROOT / page).read_text(encoding="utf-8")
     rows = {"Accuracy": "accuracy", "Macro F1": "macro_f1", "Sent to a human": "human_share",
             "Accuracy on messages handled alone": "auto_accuracy"}
     for title, key in rows.items():

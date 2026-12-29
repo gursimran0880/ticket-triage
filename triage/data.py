@@ -1,4 +1,4 @@
-"""Banking77 loading and splits. The test file has its own loader, used only by final_eval."""
+"""Banking77 loading and splits. The test file has its own loader, used only by scripts/final_test.py."""
 
 import json
 

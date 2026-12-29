@@ -12,10 +12,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from scripts.package_model import browser_logits  # noqa: E402
 from triage.data import load_split  # noqa: E402
-from triage.export import shrink, shrink_standard  # noqa: E402
+from triage.export import export_onnx, shrink, shrink_standard  # noqa: E402
 from triage.metrics import accuracy, macro_f1  # noqa: E402
 from triage.paths import ARTIFACTS, RESULTS  # noqa: E402
 from triage.tokenizer import encode, load_tokenizer  # noqa: E402
+from triage.train import load_classifier  # noqa: E402
 
 ALLOWED_LOSS = 0.005
 RUN = sys.argv[1] if len(sys.argv) > 1 else "regularised_fast"
@@ -24,6 +25,8 @@ RUN = sys.argv[1] if len(sys.argv) > 1 else "regularised_fast"
 def main():
     folder = ARTIFACTS / "runs" / RUN
     full = folder / "full.onnx"
+    if not full.exists():
+        export_onnx(load_classifier(RUN), full)
     texts, y = load_split("tune")
     sequences = encode(load_tokenizer(), texts)
     makers = {

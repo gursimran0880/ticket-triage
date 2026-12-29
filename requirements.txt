@@ -1,14 +1,17 @@
-# PyTorch is installed separately because the right build depends on the machine:
-#   GPU: pip install torch --index-url https://download.pytorch.org/whl/cu132
-#   CPU: pip install torch --index-url https://download.pytorch.org/whl/cpu
-numpy
-pandas
-pyarrow
-pyyaml
-scikit-learn
-safetensors
-transformers
-onnx
-onnxscript
-onnxruntime
-pytest
+# PyTorch 2.16.0 is installed separately, because the right build depends on the machine:
+#   GPU: pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cu132
+#   CPU: pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+numpy==2.5.5
+pandas==3.1.2
+pyarrow==27.0.0
+pyyaml==6.0.5
+scikit-learn==1.10.0
+safetensors==0.8.0
+tokenizers==0.23.3
+onnx==1.24.0
+onnxscript==0.7.2
+onnxruntime==1.32.0
+
+# Used only to check our code against a reference, and to run the tests.
+transformers==5.27.1
+pytest==9.2.0

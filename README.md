@@ -6,6 +6,8 @@ A support inbox that sorts bank customers' messages into 77 categories and sends
 
 **Live site:** [ticket-triage-app.pages.dev](https://ticket-triage-app.pages.dev). **Model:** [gursimran0805/ticket-triage](https://huggingface.co/gursimran0805/ticket-triage) on Hugging Face.
 
+**New to this?** [The illustrated guide](docs/ticket-triage-guide.pdf) (PDF, 24 pages) explains the whole project in pictures, with no technical knowledge needed.
+
 ![The ticket list: a message the model is 53% sure about is open and waiting for a human, among tickets it routed itself](docs/inbox.jpg)
 
 ## The problem
@@ -65,7 +67,7 @@ flowchart TB
 | Model in the browser | [`web/src/model.worker.ts`](web/src/model.worker.ts), [`web/src/tokenizer.ts`](web/src/tokenizer.ts) |
 | Inbox and results page | [`web/src/main.ts`](web/src/main.ts), [`web/src/results.ts`](web/src/results.ts) |
 
-[INTERVIEW.md](INTERVIEW.md) explains the design choices and the hardest problems. [docs/publishing.md](docs/publishing.md) covers hosting.
+[INTERVIEW.md](INTERVIEW.md) explains the design choices and the hardest problems. [docs/publishing.md](docs/publishing.md) covers hosting. The illustrated guide is made from [`docs/guide/`](docs/guide): after `npm ci` in `web`, run `node docs/guide/build.mjs`.
 
 ## Setup
 

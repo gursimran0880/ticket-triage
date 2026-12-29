@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How Ticket Triage works: the whole project in pictures</title>
+<link rel="stylesheet" href="guide.css">
+<script src="guide.js"></script>
+</head>
+<body>
+
+<section class="page cover" id="cover">
+  <p class="scrawl" style="left:60px;top:84px;rotate:-5deg">Card swallowed</p>
+  <p class="scrawl" style="left:330px;top:58px;rotate:3deg">Exchange rate</p>
+  <p class="scrawl" style="left:590px;top:98px;rotate:-3deg">Change PIN</p>
+  <p class="scrawl" style="left:200px;top:142px;rotate:4deg">Pending top up</p>
+  <p class="scrawl" style="left:470px;top:160px;rotate:-4deg">Declined transfer</p>
+  <p class="label" style="margin-top:200px">Ticket Triage, December 2026</p>
+  <h1>How Ticket Triage works</h1>
+  <p class="lead" style="max-width:560px;font-size:23px">The whole project in pictures, from the first training message to the live website. You don’t need to know anything about computers to read it.</p>
+  <div class="flow" id="f-cover" style="height:330px;margin-top:auto"></div>
+  <p class="label" style="text-transform:none;letter-spacing:0.02em">ticket-triage-app.pages.dev</p>
+</section>
+<script>
+flow('f-cover', {
+  m: [0, 115, 150, 100, '', icon.mail + '<b>A customer’s message</b>'],
+  r: [232, 105, 170, 120, 'dark', icon.eye + '<b>The program reads it</b>'],
+  a: [500, 20, 174, 100, '', icon.box + '<b>Sorted by topic</b>'],
+  p: [500, 210, 174, 100, '', icon.person + '<b>Handed to a person</b>'],
+}, [['m', 'r'], ['r', 'a', { label: 'sure', at: [451, 118] }], ['r', 'p', { label: 'unsure', at: [451, 212] }]]);
+</script>
+
+<section class="page" id="start">
+  <p class="label">Start here</p>
+  <h2>The project in one minute</h2>
+  <p class="lead">Every day, people write to their bank: “my card is stuck in the machine”, “where is my money?” Someone has to read each message just to decide which team should answer it.</p>
+  <p>Ticket Triage does that sorting. It reads a message and picks one of 77 topics. It also says how sure it is, and when it isn’t sure enough, it leaves the message for a person. “Triage” means deciding what goes where, as a nurse does at a hospital’s front desk.</p>
+  <div class="tiles">
+    <div><b>77</b>topics it can choose from</div>
+    <div><b>93.0%</b>right on 3,080 test messages it had never seen</div>
+    <div><b>5.5%</b>of those messages left for a person</div>
+    <div><b>$0</b>spent to build it and keep it online</div>
+  </div>
+  <div class="like"><b>How to read this</b><p>Look at the picture on each page first. The grey boxes compare things to everyday life. The black boxes hold the technical detail, and <strong>you can skip every one of them</strong>. Unsure about a word? See page <span data-page="words"></span>.</p></div>
+  <div class="cols" style="margin-top:auto">
+    <div class="toc">
+      <p class="label">The big picture</p>
+      <p>What it does <span data-page="what"></span></p>
+      <p>The whole project on one page <span data-page="map"></span></p>
+      <p class="label">Part 1: Teaching the program</p>
+      <p>Collect examples <span data-page="data"></span></p>
+      <p>Turn words into numbers <span data-page="tokens"></span></p>
+      <p>Look inside the model <span data-page="model"></span></p>
+      <p>See how it reads a sentence <span data-page="attention"></span></p>
+      <p>Teach it <span data-page="train"></span></p>
+      <p>Give it a rival <span data-page="rival"></span></p>
+      <p>Make it small <span data-page="shrink"></span></p>
+      <p>Decide when to ask a person <span data-page="cutoff"></span></p>
+      <p>Take the final exam <span data-page="exam"></span></p>
+    </div>
+    <div class="toc" style="align-content:start">
+      <p class="label">Part 2: Using the website</p>
+      <p>Your first visit <span data-page="visit"></span></p>
+      <p>What happens when you send a message <span data-page="send"></span></p>
+      <p>Two messages, step by step <span data-page="trace"></span></p>
+      <p>When something goes wrong <span data-page="wrong"></span></p>
+      <p>Why your messages stay private <span data-page="private"></span></p>
+      <p class="label">Part 3: Behind the scenes</p>
+      <p>How a change reaches the website <span data-page="publish"></span></p>
+      <p>What is in each folder <span data-page="folders"></span></p>
+      <p>The tools and what they cost <span data-page="tools"></span></p>
+      <p>What it can’t do <span data-page="limits"></span></p>
+      <p>Word list <span data-page="words"></span></p>
+      <p>Try it yourself <span data-page="try"></span></p>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="what">
+  <p class="label">The big picture</p>
+  <h2>It sorts messages, and knows when to ask for help</h2>
+  <p class="lead">For every message, the program answers two questions: what is this about, and how sure am I?</p>
+  <div class="flow" id="f-what" style="height:560px"></div>
+  <div class="like"><b>Like a post room</b><p>A new clerk sorts letters into 77 pigeonholes. When a letter is confusing, a good clerk doesn’t guess. They walk over and ask someone.</p></div>
+  <div class="deep"><p class="label">For the curious</p><p>This is text classification with a reject option. The exact line is 60.22% confidence, chosen on page <span data-page="cutoff"></span>. The rule itself is one line of code in <code>web/src/routing.ts</code>.</p></div>
+</section>
+<script>
+flow('f-what', {
+  m: [212, 0, 250, 74, '', '<b>A message arrives</b>“The cash machine swallowed my card”'],
+  r: [212, 112, 250, 74, 'dark', '<b>The program reads it</b>and gives each of the 77 topics a share of 100%'],
+  t: [212, 224, 250, 62, '', '<b>It takes the topic with the biggest share</b>'],
+  d: [222, 326, 230, 112, 'diamond', '<b>Is that share at least 60%?</b>'],
+  y: [0, 476, 262, 84, 'grey', '<b>Sorted by the program</b>It goes straight to that topic. Nobody has to read it first.'],
+  n: [412, 476, 262, 84, 'dark', '<b>A person decides</b>The program shows its three best guesses, to save time.'],
+  h1: [490, 114, 184, 70, 'hand', 'for this message, “Card swallowed” got over 99%'],
+  h2: [0, 318, 170, 50, 'hand', 'this one question keeps mistakes low'],
+}, [['m', 'r'], ['r', 't'], ['t', 'd'], ['d', 'y', { from: 'l', to: 't', label: 'Yes, sure enough', at: [131, 424] }], ['d', 'n', { from: 'r', to: 't', label: 'No, not sure', at: [543, 424] }]]);
+</script>
+
+<section class="page" id="map">
+  <p class="label">The big picture</p>
+  <h2>The whole project on one page</h2>
+  <p>There are three places to know about. The program is taught once in <strong>the workshop</strong>. The results sit on <strong>three free public shelves</strong>. Then <strong>your own browser</strong> takes what it needs and does the work.</p>
+  <div class="flow" id="f-map" style="height:706px"></div>
+  <p class="small">The black boxes are the model: first where it is made, then where it is stored, then where it is used. The small numbers are the pages that explain each box.</p>
+</section>
+<script>
+{
+  const pg = (id) => `<span style="font:400 11px Mono;opacity:.7">page <span data-page="${id}"></span></span>`;
+  flow('f-map', {
+    z1: [0, 0, 674, 286, 'zone', '<span class="label">1. The workshop: one laptop</span>'],
+    z2: [0, 318, 674, 150, 'zone', '<span class="label">2. Three public shelves: free to use</span>'],
+    z3: [0, 500, 674, 206, 'zone', '<span class="label">3. Your browser</span>'],
+    data: [16, 46, 146, 82, '', '<b>Example messages</b>' + pg('data')],
+    gpt: [16, 184, 146, 82, '', '<b>GPT-2</b>a free model that knows English'],
+    teach: [204, 116, 130, 82, 'dark', '<b>Teach it</b>the 77 topics ' + pg('train')],
+    small: [370, 116, 130, 82, 'dark', '<b>Make it small</b>' + pg('shrink')],
+    exam: [536, 46, 122, 82, '', '<b>Final exam</b>against a rival ' + pg('exam')],
+    line: [536, 184, 122, 82, '', '<b>Set the 60% line</b>' + pg('cutoff')],
+    gh: [16, 362, 170, 88, '', '<b>GitHub</b>keeps the code and the test results'],
+    cf: [252, 362, 170, 88, '', '<b>Cloudflare Pages</b>keeps the website, rebuilt from the code'],
+    hf: [488, 362, 170, 88, 'dark', '<b>Hugging Face</b>keeps the model<br>94 MB'],
+    you: [16, 566, 112, 104, '', icon.person + '<b>You</b>type a message'],
+    page: [180, 566, 124, 104, '', '<b>The page</b>shows your tickets'],
+    model: [356, 566, 138, 104, 'dark', icon.laptop + '<b>The model</b>runs on your own device'],
+    ans: [546, 546, 112, 62, '', '<b>A topic</b>if it’s sure'],
+    hum: [546, 630, 112, 62, '', '<b>A person</b>if it isn’t'],
+  }, [
+    ['data', 'teach', { from: 'r', to: 'l', mid: 183, shiftTo: -14 }], ['gpt', 'teach', { from: 'r', to: 'l', mid: 183, shiftTo: 14 }],
+    ['teach', 'small'], ['small', 'line', { from: 'r', to: 'l', shiftFrom: 14 }], ['line', 'exam', { from: 't', to: 'b' }],
+    ['small', 'hf', { from: 'b', to: 't', mid: 302 }], ['gh', 'cf'],
+    ['cf', 'page', { from: 'b', to: 't', mid: 484 }], ['hf', 'model', { from: 'b', to: 't', mid: 484 }],
+    ['you', 'page'], ['page', 'model'], ['model', 'ans', { from: 'r', to: 'l' }], ['model', 'hum', { from: 'r', to: 'l' }],
+  ]);
+}
+</script>
+
+<section class="page" id="data">
+  <p class="label">Part 1, step 1 of 9: collect examples</p>
+  <h2>It learns from 7,999 messages that were already sorted</h2>
+  <p class="lead">Nobody writes rules such as “if it says <em>stuck</em>, choose <em>Card swallowed</em>”. We show the program messages with the right topic beside them, and it finds the patterns.</p>
+  <div class="flow" id="f-data" style="height:470px"></div>
+  <div class="like"><b>Like school</b><p>If the exam questions were in the textbook, a top mark would prove nothing. So each pile of messages has one job, and the exam stays locked away until the end.</p></div>
+  <div class="deep"><p class="label">For the curious</p><p>The messages come from Banking77, a public English dataset by PolyAI. Four repeats were removed before splitting, so no message sits in two piles. The split is 80/10/10 with the same mix of topics in each. The normal loading code refuses to open the exam file. Code: <code>triage/data.py</code>.</p></div>
+</section>
+<script>
+flow('f-data', {
+  all: [187, 0, 300, 70, 'dark', icon.book.replace('30" height="30"', '22" height="22"') + '<b>13,083 sorted bank messages</b>'],
+  learn: [109, 122, 260, 66, '', '<b>10,003 for learning</b>4 repeats are thrown out, leaving 9,999'],
+  test: [494, 122, 180, 66, 'lock', '<b>3,080 for the exam</b>locked away at once'],
+  a: [0, 262, 150, 104, 'grey', '<b>7,999</b><b>The textbook</b>The program learns from these.'],
+  b: [164, 262, 150, 104, 'grey', '<b>1,000</b><b>Practice tests</b>We compare different ways of teaching.'],
+  c: [328, 262, 150, 104, 'grey', '<b>1,000</b><b>Setting the line</b>How sure is sure enough?'],
+  d: [494, 262, 180, 104, 'lock', icon.lock + '<b>The final exam</b>Used once.'],
+  pa: [0, 382, 150, 22, 'plain small', '<span>page <span data-page="train"></span></span>'],
+  pb: [164, 382, 150, 22, 'plain small', '<span>pages <span data-page="train"></span> to <span data-page="shrink"></span></span>'],
+  pc: [328, 382, 150, 22, 'plain small', '<span>page <span data-page="cutoff"></span></span>'],
+  pd: [494, 382, 180, 22, 'plain small', '<span>page <span data-page="exam"></span></span>'],
+  h: [120, 422, 440, 40, 'hand', 'four piles, four jobs, and no message in two piles'],
+}, [['all', 'learn'], ['all', 'test'], ['learn', 'a'], ['learn', 'b'], ['learn', 'c'], ['test', 'd']]);
+</script>
+
+<section class="page" id="tokens">
+  <p class="label">Part 1, step 2 of 9: turn words into numbers</p>
+  <h2>A computer can’t read words, so each piece becomes numbers</h2>
+  <p class="lead">Computers only work with numbers. So the message is cut into small pieces, and each piece is looked up in a very big list.</p>
+  <div class="flow" id="f-tok" style="height:384px"></div>
+  <p>The list has 50,257 pieces, so common words are one piece each. A rarer word is built from several, like toy bricks:</p>
+  <div class="flow" id="f-tok2" style="height:58px"></div>
+  <div class="like"><b>Like a map</b><p>Two numbers can place a town on a map, and nearby towns have similar numbers. Here, 768 numbers place a word on a “map of meaning”.</p></div>
+  <div class="deep"><p class="label">For the curious</p><p>The pieces are called tokens, and the splitting method is byte-pair encoding. Each place in the sentence adds 768 numbers of its own, so word order counts. For the browser we wrote our own splitter, <code>web/src/tokenizer.ts</code>, and test it against a trusted library.</p></div>
+</section>
+<script>
+{
+  const words = ['The', 'cash', 'machine', 'swallowed', 'my', 'card'], ids = [464, 5003, 4572, 27961, 616, 2657];
+  const nodes = { m: [147, 0, 380, 48, 'dark', '<b>The cash machine swallowed my card</b>'] }, links = [];
+  words.forEach((w, i) => {
+    const x = i * 114;
+    nodes['w' + i] = [x, 100, 104, 40, '', `<b>${w}</b>`];
+    nodes['n' + i] = [x, 184, 104, 40, 'grey', `<b>${ids[i]}</b>`];
+    links.push(['m', 'w' + i, { mid: 74 }], ['w' + i, 'n' + i]);
+  });
+  nodes.v = [0, 258, 400, 86, 'left', '<b>“cash” becomes a list of 768 numbers</b><code>0.16, −0.14, 0.13, −0.11, −0.15, 0.01 …</code>These numbers stand for what the word means.'];
+  nodes.h = [434, 262, 240, 76, 'hand', '5003 is just its place in the list, like a page number'];
+  nodes.c = [0, 354, 674, 28, 'plain', '<span>All six pieces get a list like this. From here on, the program only works with the lists.</span>'];
+  links.push(['n1', 'v', { shiftTo: -34 }]);
+  flow('f-tok', nodes, links);
+  flow('f-tok2', {
+    w: [0, 8, 180, 42, 'dark', '<b>unbelievable</b>'],
+    a: [258, 8, 92, 42, '', '<b>un</b>'], b: [358, 8, 92, 42, '', '<b>bel</b>'], c: [458, 8, 92, 42, '', '<b>iev</b>'], d: [558, 8, 92, 42, '', '<b>able</b>'],
+  }, [['w', 'a']]);
+}
+</script>
+
+<section class="page" id="model">
+  <p class="label">Part 1, step 3 of 9: look inside the model</p>
+  <h2>The model reads the message 12&nbsp;times, understanding more each time</h2>
+  <p>The part that does the reading is called <strong>the model</strong>. It is a very long calculation with about 124 million adjustable numbers. Think of them as tiny dials. Teaching means turning the dials until the answers come out right.</p>
+  <div class="flow" id="f-model" style="height:604px"></div>
+  <div class="deep"><p class="label">For the curious</p><p>This is the GPT-2 “small” design, written from scratch in PyTorch (<code>triage/model.py</code>): width 768, 12 heads, 12 pre-norm blocks, a 3,072-wide feed-forward step, and a new 77-way output layer in place of next-word prediction. We compared every layer with a trusted version. The worst difference was about 3.5 parts in a million.</p></div>
+</section>
+<script>
+flow('f-model', {
+  z: [150, 104, 300, 296, 'zone', '<span class="label">One layer</span>'],
+  i: [175, 0, 250, 62, 'grey', '<b>6 pieces, 768 numbers each</b>from the last page'],
+  a: [175, 144, 250, 96, 'dark', icon.eye.replace(/30" height="30"/, '24" height="24"') + '<b>Look back</b>Each piece gathers clues from earlier pieces'],
+  b: [175, 284, 250, 96, 'dark', icon.think.replace(/30" height="30"/, '24" height="24"') + '<b>Think it over</b>Each piece works on what it gathered'],
+  l: [175, 444, 250, 52, '', '<b>Keep only the last piece</b>It has seen the whole message'],
+  s: [0, 544, 270, 60, '', '<b>77 scores</b>one for each topic, such as 7.77'],
+  p: [330, 544, 344, 60, 'dark', '<b>77 percentages that add up to 100%</b>Card swallowed: over 99%'],
+  h1: [496, 210, 178, 90, 'hand', '12 layers in a row, each building on the one before'],
+  h2: [0, 172, 136, 84, 'hand', '“swallowed” means something else near “card”'],
+  h3: [456, 446, 218, 50, 'hand', 'why the last one? see the next page'],
+}, [['i', 'a'], ['a', 'b'], ['b', 'l'], ['l', 's', { from: 'l', to: 't' }], ['s', 'p'],
+  ['b', 'a', { from: 'r', to: 'r', via: [[472, 332], [472, 192]], label: '× 12', at: [472, 262] }]]);
+</script>
+
+<section class="page" id="attention">
+  <p class="label">Part 1, step 4 of 9: see how it reads a sentence</p>
+  <h2>Each word looks back at the words before it</h2>
+  <p class="lead">A word means little alone. “Card” could be about a birthday. So each word looks back and decides which earlier words matter.</p>
+  <div class="flow" id="f-att" style="height:252px"></div>
+  <p>A black square means “can look at”. Every word sees itself and what came before, never what comes next. So only the last word, <strong>card</strong>, has seen the whole message, and the model answers from there.</p>
+  <h3>What “card” really looked at, measured inside our model</h3>
+  <div class="flow" id="f-att2" style="height:186px"></div>
+  <p class="small">This is layer 3 of 12, averaged over its 12 “heads”. We chose it because it is easy to read. In most other layers, “card” looks mainly at the first word.</p>
+  <div class="deep"><p class="label">For the curious</p><p>This is causal self-attention. Each piece makes a query, a key and a value. Query times key gives a score, softmax turns the scores into shares, and the shares mix the values. Twelve heads do it side by side, so different heads can look for different things. Looking only backwards comes from GPT-2’s first job, guessing the next word.</p></div>
+</section>
+<script>
+{
+  const words = ['The', 'cash', 'machine', 'swallowed', 'my', 'card'];
+  const nodes = { top: [170, 0, 504, 20, 'plain small', '<span>Words it may look at</span>'] };
+  words.forEach((w, r) => {
+    nodes['r' + r] = [0, 50 + r * 34, 150, 28, 'plain', `<span style="align-self:end"><b>${w}</b>${r === 5 ? ' looks at' : ''}</span>`];
+    nodes['c' + r] = [170 + r * 84, 22, 78, 22, 'plain', `<b>${w}</b>`];
+    words.forEach((_, c) => (nodes[`x${r}${c}`] = [170 + c * 84, 50 + r * 34, 78, 28, c <= r ? 'dark' : 'dash', '']));
+  });
+  flow('f-att', nodes);
+  const share = [31, 5, 5, 43, 13, 3], bars = {};
+  words.forEach((w, i) => {
+    bars['w' + i] = [0, i * 31, 110, 26, 'plain', `<span style="align-self:end"><b>${w}</b></span>`];
+    bars['b' + i] = [124, i * 31, share[i] * 9, 26, i === 3 ? 'dark' : 'grey', ''];
+    bars['p' + i] = [130 + share[i] * 9, i * 31, 46, 26, 'plain', `<b>${share[i]}%</b>`];
+  });
+  document.head.insertAdjacentHTML('beforeend', '<style>#f-att2 .n{border-radius:5px;padding:0}#f-att .n{border-radius:7px}</style>');
+  flow('f-att2', bars);
+}
+</script>
+
+<section class="page" id="train">
+  <p class="label">Part 1, step 5 of 9: teach it</p>
+  <h2>It learns by guessing, checking and adjusting</h2>
+  <p class="lead">We didn’t start from nothing. GPT-2 is a free model from OpenAI that already learned English by reading web pages. We took it and taught it one new job: sorting bank messages.</p>
+  <div class="flow" id="f-train" style="height:244px"></div>
+  <h3>Practice test score after each of the 10 rounds</h3>
+  <div class="flow" id="f-curve" style="height:190px"></div>
+  <p class="small">1,000 practice messages. Blind guessing would be right about 1 time in 77.</p>
+  <div class="like"><b>Like a new job</b><p>Someone who already speaks English can learn a bank’s words in days. A baby would need years. That is why this took minutes.</p></div>
+  <div class="deep"><p class="label">For the curious</p><p>This is fine-tuning: 10 epochs in batches of 32, AdamW at 2e-4 with warm-up and cosine decay, dropout 0.2 and label smoothing 0.1. Lower layers learn more slowly, and the new output layer 10 times faster. It took about 6 minutes on a laptop RTX 3050 Ti with 4 GB. Code: <code>triage/train.py</code>.</p></div>
+</section>
+<script>
+{
+  flow('f-train', {
+    g: [0, 92, 140, 84, 'grey', '<b style="white-space:nowrap">Start: GPT-2</b>It knows English'],
+    a: [186, 0, 200, 70, '', '<b>1. Show 32 messages</b>from the textbook pile'],
+    b: [474, 0, 200, 70, '', '<b>2. The model guesses</b>a topic for each one'],
+    c: [474, 174, 200, 70, '', '<b>3. Check the answers</b>How wrong was it?'],
+    d: [186, 174, 200, 70, 'dark', '<b>4. Turn the dials</b>a tiny bit, towards the right answers'],
+    h: [300, 92, 260, 60, 'hand', 'about 250 turns of this loop is one round, and we did 10 rounds'],
+  }, [['g', 'a', { from: 't', to: 'l' }], ['a', 'b', { from: 'r', to: 'l' }], ['b', 'c'], ['c', 'd', { from: 'l', to: 'r' }], ['d', 'a', { from: 't', to: 'b', shiftFrom: -60, shiftTo: -60 }]]);
+  const score = [81.7, 88.3, 90.6, 92.5, 91.9, 92.3, 92.7, 93.0, 93.2, 93.2], nodes = {};
+  score.forEach((v, i) => {
+    const h = v * 1.48;
+    nodes['v' + i] = [i * 68, 146 - h, 60, 20, 'plain', `<b style="font-size:13px">${v.toFixed(1)}%</b>`];
+    nodes['b' + i] = [i * 68, 168 - h, 60, h, i === 8 ? 'dark' : 'grey', i === 8 ? '<b style="font-size:12.5px">we kept this one</b>' : ''];
+    nodes['r' + i] = [i * 68, 170, 60, 20, 'plain small', `<span>${i + 1}</span>`];
+  });
+  document.head.insertAdjacentHTML('beforeend', '<style>#f-curve .n{border-radius:6px;padding:0 4px}</style>');
+  flow('f-curve', nodes);
+}
+</script>
+
+<section class="page" id="rival">
+  <p class="label">Part 1, step 6 of 9: give it a rival</p>
+  <h2>A simple program sits the same exam</h2>
+  <p class="lead">Is a big model worth the trouble? The only honest way to know is to race it against something much simpler.</p>
+  <div class="flow" id="f-rival" style="height:470px"></div>
+  <p>The rival is no pushover. We tried 10 versions of it and kept the best, which got 90.0% on the practice messages. Beating a weak rival would prove nothing.</p>
+  <div class="like"><b>Like a race</b><p>A sports car isn’t impressive until it beats a good bicycle on the same road. In city traffic, the bicycle might even win.</p></div>
+  <div class="deep"><p class="label">For the curious</p><p>The rival is TF-IDF with logistic regression from scikit-learn. It uses single words and word pairs, plus groups of 2 to 5 letters, which cope with typos. Adding the letter groups raised its best practice score from 87.1% to 90.0%. Code: <code>triage/baseline.py</code>.</p></div>
+</section>
+<script>
+flow('f-rival', {
+  m: [187, 0, 300, 50, 'grey', '<b>The same message goes to both</b>'],
+  a0: [55, 92, 200, 44, '', '<b style="font:600 24px Newsreader">The rival</b>'],
+  b0: [419, 92, 200, 44, 'dark', '<b style="font:600 24px Newsreader">Our model</b>'],
+  a1: [0, 172, 310, 74, '', '<b>Counts words and bits of words</b>It sees “swallowed” and “card”'],
+  a2: [0, 282, 310, 74, '', '<b>Adds up the clues</b>“swallowed” points strongly to one topic'],
+  b1: [364, 172, 310, 74, 'dark', '<b>Reads the pieces in order</b>12 layers, each word looking back'],
+  b2: [364, 282, 310, 74, 'dark', '<b>Uses what it knows of English</b>and what we taught it about banks'],
+  a3: [0, 372, 310, 56, 'plain', '<span><b>Small and quick:</b> a 22 MB file.<br>It hardly notices word order.</span>'],
+  b3: [364, 372, 310, 56, 'plain', '<span><b>Bigger and slower:</b> a 94 MB file.<br>It takes the whole sentence into account.</span>'],
+  h: [137, 436, 400, 30, 'hand', 'who won? see the final exam'],
+}, [['m', 'a0'], ['m', 'b0'], ['a0', 'a1'], ['b0', 'b1'], ['a1', 'a2'], ['b1', 'b2']]);
+</script>
+
+<section class="page" id="shrink">
+  <p class="label">Part 1, step 7 of 9: make it small</p>
+  <h2>We round its numbers, so it downloads five times faster</h2>
+  <p class="lead">The finished model was 496 MB, too much to ask a website visitor to download. We got it down to 94 MB by storing its numbers less exactly.</p>
+  <div class="flow" id="f-shrink" style="height:262px"></div>
+  <h3>Four real numbers from our model, before and after</h3>
+  <table>
+    <tr><th>Before</th><th>Stored as</th><th>Read back as</th><th>What happened</th></tr>
+    <tr><td>0.0920</td><td>2 steps</td><td>0.0914</td><td>Almost the same</td></tr>
+    <tr><td>−0.1266</td><td>−3 steps</td><td>−0.1371</td><td>A little off</td></tr>
+    <tr><td>0.0517</td><td>1 step</td><td>0.0457</td><td>A little off</td></tr>
+    <tr><td>−0.0096</td><td>0 steps</td><td>0</td><td>Too small to matter much</td></tr>
+  </table>
+  <p>Each group of 32 numbers has its own step size. Here, one step is 0.0457.</p>
+  <div class="like"><b>Like rounding prices</b><p>If you round every price to the nearest 10 cents, the total for a big shop hardly changes. Some prices go up a little and others go down.</p></div>
+  <div class="deep"><p class="label">For the curious</p><p>This is 4-bit block quantization: each weight becomes one of 16 whole numbers. The word table uses 8 bits, with one scale per word. We set the rule in advance: accept 4-bit if it loses at most 0.5 points on the practice messages. It lost 0.3 (93.2% to 92.9%). Code: <code>triage/export.py</code>.</p></div>
+</section>
+<script>
+flow('f-shrink', {
+  a: [0, 0, 674, 74, 'dark', '<b style="font-size:20px">Before: 496 MB</b>each number takes 32 bits (a bit is a single 0 or 1)'],
+  b: [0, 150, 127, 82, 'grey', '<b style="font-size:20px">94 MB</b>about 5 bits per number'],
+  c: [222, 148, 452, 86, '', '<b>Did it get worse?</b>On the final exam, the full version got 92.9% right and the small version 93.0%. That is no real difference.'],
+  h: [150, 92, 330, 30, 'hand', 'both boxes are drawn to scale'],
+}, [['a', 'b', { from: 'b', to: 't', shiftFrom: -273.5 }], ['b', 'c']]);
+</script>
+
+<section class="page" id="cutoff">
+  <p class="label">Part 1, step 8 of 9: decide when to ask a person</p>
+  <h2>How sure is sure enough? We measured it</h2>
+  <p class="lead">We picked a goal that a support team would understand: when the program sorts a message alone, it should be right about 95 times in 100.</p>
+  <div class="flow" id="f-cut" style="height:480px"></div>
+  <div class="like"><b>Like a new driver</b><p>You let them drive alone on roads they handle well, and take the wheel on the tricky ones. Ask for more safety, and you take the wheel more often.</p></div>
+  <p>Asking for 99% right instead of 95% would have sent 29.1% of these messages to people, not 5.4%. A team can choose the balance it wants.</p>
+  <div class="deep"><p class="label">For the curious</p><p>Before this step, one number (a temperature of 0.78) rescales the scores so that “80% sure” is right about 80% of the time. It never changes which topic wins. The line came out at 60.22% confidence. 95% is a goal, not a promise. Code: <code>triage/metrics.py</code>.</p></div>
+</section>
+<script>
+flow('f-cut', {
+  a: [0, 0, 200, 92, '', '<b>1. Take 1,000 messages</b>the program has never seen, with known answers'],
+  b: [237, 0, 200, 92, '', '<b>2. Line them up</b>from most sure to least sure'],
+  c: [474, 0, 200, 92, '', '<b>3. Walk down the line</b>while at least 95% of those passed are right'],
+  l1: [0, 150, 420, 22, 'plain', '<b style="align-self:start">Most sure on the left, least sure on the right</b>'],
+  auto: [0, 178, 634, 84, 'grey', '<b style="font-size:19px">946 messages sorted alone</b>899 right, 47 wrong. That is 95.0% right.'],
+  hum: [638, 178, 36, 84, 'dark', ''],
+  r1: [0, 334, 306, 100, 'grey', '<b>60% sure or more</b>The program sorts it'],
+  r2: [368, 334, 306, 100, 'dark', '<b>Less than 60% sure</b>A person decides: 54 of the 1,000'],
+  h: [130, 444, 420, 30, 'hand', 'this rule was fixed before the final exam'],
+}, [['a', 'b'], ['b', 'c'], ['c', 'auto', { from: 'b', to: 't', shiftFrom: 62, shiftTo: 319, label: '60% line', at: [636, 126] }], ['auto', 'r1', { shiftFrom: -164 }], ['hum', 'r2', { from: 'b', to: 't', shiftTo: 135 }]]);
+</script>
+
+<section class="page" id="exam">
+  <p class="label">Part 1, step 9 of 9: take the final exam</p>
+  <h2>One exam, taken once: our model wins by 2.6 points</h2>
+  <p>With everything decided, we unlocked the 3,080 exam messages and ran both programs one time. Trying again until the score looked good would have been cheating.</p>
+  <h3>Where the 3,080 messages went with our model</h3>
+  <div class="flow" id="f-exam" style="height:270px"></div>
+  <table>
+    <tr><th style="width:225px"></th><th style="width:92px">Rival</th><th style="width:100px">Our model</th><th>In plain words</th></tr>
+    <tr><td>Right, if it had to answer everything</td><td>90.4%</td><td><strong>93.0%</strong></td><td>Ours is better by 2.6 points</td></tr>
+    <tr><td>Left for a person</td><td>9.4%</td><td><strong>5.5%</strong></td><td>People read about 40% fewer messages</td></tr>
+    <tr><td>Right, when it answered alone</td><td>95.3%</td><td><strong>95.6%</strong></td><td>About the same</td></tr>
+  </table>
+  <div class="like"><b>The honest summary</b><p>The big model’s main gain is less reading for people. It doesn’t make safer choices than the rival on the messages it sorts alone. A team that wanted something small and simple could sensibly choose the rival.</p></div>
+  <div class="deep"><p class="label">For the curious</p><p>The lead’s 95% range is 1.7 to 3.5 points, from resampling the exam messages. It doesn’t cover the luck of a single training run. The exam script refuses to run twice. Six exam messages also appear in the published learning file; without them, the scores are the same to one decimal place. Every number is in the <code>results</code> folder.</p></div>
+</section>
+<script>
+flow('f-exam', {
+  all: [0, 90, 130, 90, '', '<b style="font-size:20px">3,080</b>exam messages'],
+  auto: [232, 14, 180, 90, 'grey', '<b style="font-size:20px">2,911</b>sorted by the program'],
+  hum: [232, 176, 180, 90, 'dark', '<b style="font-size:20px">169</b>left for a person'],
+  ok: [514, 0, 160, 66, '', '<b style="font-size:18px">2,784</b>right'],
+  bad: [514, 88, 160, 66, '', '<b style="font-size:18px">127</b>wrong'],
+  h: [494, 164, 180, 74, 'hand', 'these are the mistakes a customer would notice'],
+}, [['all', 'auto'], ['all', 'hum'], ['auto', 'ok'], ['auto', 'bad']]);
+</script>
+
+<section class="page" id="visit">
+  <p class="label">Part 2: using the website</p>
+  <h2>Your first visit: the model moves in</h2>
+  <p class="lead">Most smart websites send your words to a big computer somewhere else. This one does the opposite: it sends the model to you.</p>
+  <div class="flow" id="f-visit" style="height:592px"></div>
+  <div class="like"><b>Like a film</b><p>You can stream a film every time, or download it once and watch it with no internet. This website downloads once.</p></div>
+  <div class="deep"><p class="label">For the curious</p><p>The fingerprint is a SHA-256 checksum, and the file is kept in the browser’s Cache Storage. Our Chrome test at the live address took 20 seconds to download the model and sort every ticket; Edge took 31. A slower connection takes longer. Code: <code>web/src/model.worker.ts</code>.</p></div>
+</section>
+<script>
+flow('f-visit', {
+  a: [212, 0, 250, 62, '', '<b>You open the website</b>The page and 12 sample tickets appear'],
+  d: [217, 98, 240, 112, 'diamond', '<b>Is the model already on this device?</b>'],
+  b: [0, 214, 230, 70, '', '<b>You press “Download model”</b>or simply send a message'],
+  c: [0, 322, 230, 70, 'dark', '<b>94 MB is downloaded</b>from Hugging Face'],
+  f: [0, 430, 230, 112, 'diamond', '<b>Does its fingerprint match?</b>'],
+  s: [330, 454, 150, 64, '', '<b>Save it</b>for next time'],
+  r: [524, 214, 150, 84, 'grey', '<b>Start the model</b>This happens by itself'],
+  g: [524, 350, 150, 70, 'dark', icon.check.replace(/30" height="30"/, '22" height="22"') + '<b>Ready to sort</b>'],
+  x: [290, 322, 190, 70, 'dash', '<b>Throw it away</b>and offer “Try again”'],
+  h: [474, 96, 200, 46, 'hand', 'every visit after the first'],
+  h2: [0, 546, 340, 46, 'hand', 'proof that the file arrived whole and unchanged'],
+}, [['a', 'd'], ['d', 'b', { from: 'l', to: 't', label: 'No' , at: [160, 154] }], ['d', 'r', { from: 'r', to: 't', label: 'Yes', at: [510, 154] }], ['b', 'c'], ['c', 'f'],
+  ['f', 's', { from: 'r', to: 'l', label: 'Yes', at: [290, 486] }], ['f', 'x', { via: [[254, 486], [254, 357]], from: 'r', to: 'l', label: 'No', at: [254, 420] }],
+  ['s', 'r', { from: 'r', to: 'l', mid: 502 }], ['r', 'g']]);
+</script>
+
+<section class="page" id="send">
+  <p class="label">Part 2: using the website</p>
+  <h2>What happens when you send a message</h2>
+  <p class="lead">Read this picture from top to bottom, like a comic. Each column is one character in the story, and all of it happens inside your own device.</p>
+  <div class="flow" id="f-send" style="height:590px"></div>
+  <p>The page and the helper work at the same time. That is why you can keep scrolling and clicking while the model is busy.</p>
+  <div class="deep"><p class="label">For the curious</p><p>The helper is a web worker, and the model runs in ONNX Runtime Web, compiled to WebAssembly, on up to 4 threads. On 300 messages, the browser chose the same topic as our Python version every time. The middle answer took 84 thousandths of a second on our laptop. Code: <code>web/src/main.ts</code>, <code>runtime.ts</code> and <code>routing.ts</code>.</p></div>
+</section>
+<script>
+{
+  const col = [0, 178, 356, 534], w = 140, nodes = {}, links = [];
+  ['You', 'The page', 'The helper', 'The model'].forEach((t, i) => {
+    nodes['c' + i] = [col[i], 0, w, 58, i === 3 ? 'dark' : 'grey', `<b>${t}</b>${['', 'what you see', 'in the background', ''][i]}`];
+    nodes['e' + i] = [col[i] + w / 2 - 3, 582, 6, 6, 'plain', ''];
+    links.push(['c' + i, 'e' + i, { plain: true, pale: true, dash: true }]);
+  });
+  const step = (name, c, y, html, h = 50, kind = '') => (nodes[name] = [col[c], y, w, h, kind, html]);
+  step('s1', 0, 74, '<b>1. Types a message</b>');
+  step('s2', 1, 138, '<b>2. Adds a ticket</b>“Routing…”');
+  step('s3', 2, 202, '<b>3. Cuts the text</b>into number pieces', 58);
+  step('s4', 3, 274, '<b>4. Runs 12 layers</b>gives 77 scores', 58);
+  step('s5', 2, 346, '<b>5. Replies</b>with scores and time', 58);
+  step('s6', 1, 418, '<b>6. Compares</b>the best topic with the 60% line', 74);
+  step('s7', 0, 508, '<b>7. Sees the topic</b>or “Needs a human”', 66, 'dark');
+  links.push(['s1', 's2', { from: 'r', to: 't' }], ['s2', 's3', { from: 'r', to: 't' }], ['s3', 's4', { from: 'r', to: 't' }], ['s4', 's5', { from: 'b', to: 'r' }], ['s5', 's6', { from: 'b', to: 'r' }], ['s6', 's7', { from: 'b', to: 'r' }]);
+  nodes.h = [350, 506, 324, 58, 'hand paper', 'on our laptop, steps 3 to 5 took less than a third of a second'];
+  flow('f-send', nodes, links);
+}
+</script>
+
+<section class="page" id="trace">
+  <p class="label">Part 2: using the website</p>
+  <h2>Two messages, step by step</h2>
+  <p class="lead">You can try both on the website. The percentages are the model’s real answers. One is easy. The other could mean two things.</p>
+  <div class="flow" id="f-trace" style="height:532px"></div>
+  <p>The second message doesn’t say how the money was sent. Even a person might ask, so passing it on is the right choice. The person sees the three best guesses, and picks one.</p>
+  <div class="like"><b>Like splitting 100 coins</b><p>The model has 100 coins to place on 77 topics. When it is sure, nearly all of them land on one. When it is torn, it splits them.</p></div>
+  <div class="deep"><p class="label">For the curious</p><p>The raw scores for the first message were 7.77 for the winner and 2.62 for the runner-up. Softmax turns scores into shares that add up to 100%, and it stretches the gaps, so that lead becomes 99.3%.</p></div>
+</section>
+<script>
+{
+  const bars = (p, x, rows) => rows.forEach(([t, v], i) => {
+    nodes[p + 't' + i] = [x, 216 + i * 50, 230, 18, 'plain', `<span style="align-self:start">${t}</span>`];
+    nodes[p + 'v' + i] = [x + 236, 216 + i * 50, 74, 18, 'plain', `<b style="align-self:end">${v < 1 ? 'under 1' : v > 99 ? 'over 99' : Math.round(v)}%</b>`];
+    nodes[p + 'b' + i] = [x, 237 + i * 50, Math.max(3, v * 3.1), 14, (i ? 'grey' : 'dark') + ' bar', ''];
+  });
+  const nodes = {
+    m1: [0, 0, 310, 62, '', '<b>“The cash machine swallowed my card”</b>'],
+    m2: [364, 0, 310, 62, '', '<b>“i topped up an hour ago but the money isnt there”</b>'],
+    n1: [0, 96, 310, 60, 'grey', '<b>6 pieces</b>The, cash, machine, swallowed, my, card'],
+    n2: [364, 96, 310, 60, 'grey', '<b>12 pieces</b>“isnt” was cut in two: is + nt'],
+    k1: [0, 188, 310, 20, 'plain small', '<span style="align-self:start">The model’s three best guesses</span>'],
+    k2: [364, 188, 310, 20, 'plain small', '<span style="align-self:start">The model’s three best guesses</span>'],
+    o1: [0, 416, 310, 80, 'grey', '<b style="font-size:17px">Sorted: Card swallowed</b>99% is above the 60% line'],
+    o2: [364, 416, 310, 80, 'dark', '<b style="font-size:17px">Needs a human</b>53% is below the 60% line'],
+    h: [364, 502, 310, 26, 'hand', 'topped up from a card, or not?'],
+  };
+  bars('a', 0, [['Card swallowed', 99.3], ['Lost or stolen card', 0.1], ['Apple Pay or Google Pay', 0.1]]);
+  bars('b', 364, [['Pending top up', 53], ['Topping up by card', 31], ['Transfer not received by recipient', 4.4]]);
+  nodes.x1 = [0, 362, 310, 10, 'plain', '']; nodes.x2 = [364, 362, 310, 10, 'plain', ''];
+  document.head.insertAdjacentHTML('beforeend', '<style>.n.bar{border-radius:4px;padding:0}</style>');
+  flow('f-trace', nodes, [['m1', 'n1'], ['m2', 'n2'], ['n1', 'k1'], ['n2', 'k2'], ['x1', 'o1'], ['x2', 'o2']]);
+}
+</script>
+
+<section class="page" id="wrong">
+  <p class="label">Part 2: using the website</p>
+  <h2>When something goes wrong, there is a plan</h2>
+  <p class="lead">Internet connections drop and devices run out of space. For each problem we thought of, the website does something sensible.</p>
+  <div class="flow" id="f-wrong" style="height:548px"></div>
+  <p>We learned one more the hard way. Just after we moved the website to its new address, one browser was briefly sent the wrong file, and “Try again” didn’t help. Now it starts afresh, and two automatic tests make sure it stays fixed.</p>
+  <div class="deep"><p class="label">For the curious</p><p>If the extra threads don’t start within 20 seconds, the site starts the worker again with one thread, because one test browser stalled there forever without an error. A worker that crashed is replaced, never reused. Code: <code>web/src/main.ts</code>; tests: <code>web/test/inbox.test.ts</code> and <code>worker.test.ts</code>.</p></div>
+</section>
+<script>
+{
+  const nodes = { a: [0, 0, 290, 22, 'plain', '<span class="label" style="align-self:start">If this happens</span>'], b: [354, 0, 320, 22, 'plain', '<span class="label" style="align-self:start">the website does this</span>'] }, links = [];
+  [['The download stops halfway', 'Says so, and offers “Try again”'],
+   ['The file arrives damaged', 'Refuses to use it, and offers a new download'],
+   ['The model won’t start in 20 seconds', 'Starts again in a simpler, slower way'],
+   ['The browser won’t save the file', 'Works anyway, and downloads it again next time'],
+   ['Your message is very long', 'Reads roughly the first 90 words, and tells you'],
+   ['The model isn’t sure', 'Leaves the ticket for a person'],
+   ['The model picked the wrong topic', 'Lets you move the ticket to any of the 77 topics'],
+  ].forEach(([p, s], i) => {
+    nodes['p' + i] = [0, 32 + i * 74, 290, 58, 'dash', `<b>${p}</b>`];
+    nodes['s' + i] = [354, 32 + i * 74, 320, 58, i === 5 ? 'dark' : 'grey', `<b>${s}</b>`];
+    links.push(['p' + i, 's' + i]);
+  });
+  flow('f-wrong', nodes, links);
+}
+</script>
+
+<section class="page" id="private">
+  <p class="label">Part 2: using the website</p>
+  <h2>Your messages never leave your device</h2>
+  <p class="lead">Files travel to you. Your words don’t travel back. There is no computer of ours waiting to receive them.</p>
+  <div class="flow" id="f-private" style="height:474px"></div>
+  <p><strong>How do we know?</strong> In a test on our laptop, we loaded the page and the model, then switched off everything that had been serving them. New messages were still sorted. We also read the finished code to check that it only ever downloads its own files and the model.</p>
+  <div class="like"><b>Like a calculator</b><p>A pocket calculator doesn’t phone anyone to add two numbers. It has everything it needs inside, and so does this page once it has loaded.</p></div>
+  <div class="deep"><p class="label">For the curious</p><p>Tickets live only in the page’s memory, so closing the page erases them. Cloudflare and Hugging Face can still see that someone downloaded their files, as with any website. They never see a message.</p></div>
+</section>
+<script>
+flow('f-private', {
+  z: [364, 0, 310, 474, 'zone', '<span class="label">Your device</span>'],
+  cf: [0, 40, 190, 84, '', icon.cloud.replace(/30" height="30"/, '26" height="26"') + '<b>Cloudflare Pages</b>the website’s files'],
+  hf: [0, 170, 190, 84, '', icon.box.replace(/30" height="30"/, '26" height="26"') + '<b>Hugging Face</b>the model’s file'],
+  p: [392, 46, 254, 72, '', '<b>The page</b>what you see and click'],
+  m: [392, 176, 254, 72, 'dark', '<b>The model</b>does all the reading here'],
+  you: [392, 356, 254, 84, 'lock', icon.lock.replace(/30" height="30"/, '26" height="26"') + '<b>Your messages</b>never sent anywhere'],
+  no: [0, 356, 190, 84, 'dash', '<b>Other people’s computers</b>receive no messages'],
+  h: [204, 420, 150, 50, 'hand', 'this road doesn’t exist'],
+  xx: [262, 380, 32, 36, 'plain', '<b style="font-size:30px;line-height:1">✕</b>'],
+}, [['cf', 'p', { from: 'r', to: 'l', label: 'download', at: [277, 82] }], ['hf', 'm', { from: 'r', to: 'l', label: 'download', at: [277, 212] }], ['you', 'm', { from: 't', to: 'b' }],
+  ['you', 'xx', { from: 'l', to: 'r', dash: true, pale: true, plain: true }], ['xx', 'no', { from: 'l', to: 'r', dash: true, pale: true, plain: true }]]);
+</script>
+
+<section class="page" id="publish">
+  <p class="label">Part 3: behind the scenes</p>
+  <h2>How a change reaches the website</h2>
+  <p class="lead">Nobody copies files to the website by hand. We save a change to GitHub, and the rest happens by itself.</p>
+  <div class="flow" id="f-pub" style="height:510px"></div>
+  <p>The model itself rarely changes, so it lives apart from the code. The website asks for one exact version, which means a newer upload can’t break it by surprise.</p>
+  <div class="like"><b>Like a bakery</b><p>GitHub keeps the recipe and Cloudflare bakes the bread. Each time the recipe changes, a fresh loaf goes on the shelf.</p></div>
+  <div class="deep"><p class="label">For the curious</p><p>The tests run on GitHub Actions and need no graphics card, data or model. Today a failed test warns us but doesn’t stop Cloudflare from publishing, because both start from the same push. That is a sensible next thing to improve. Setup steps: <code>docs/publishing.md</code>.</p></div>
+</section>
+<script>
+flow('f-pub', {
+  a: [202, 0, 270, 64, '', '<b>We change the code</b>and test it on the laptop'],
+  b: [202, 104, 270, 64, 'dark', '<b>We send it to GitHub</b>This is called a “push”'],
+  c1: [0, 222, 306, 84, '', '<b>GitHub checks it</b>62 automatic tests: 28 for the model’s code, 34 for the website’s'],
+  c2: [368, 222, 306, 84, '', '<b>Cloudflare builds it</b>It packs the code into small files a browser can load'],
+  d1: [68, 340, 170, 104, 'diamond', '<b>Did all of them pass?</b>'],
+  e2: [396, 366, 250, 72, 'dark', '<b>The new website is live</b>ticket-triage-app.pages.dev'],
+  ok: [0, 472, 100, 38, 'grey pill', '<b>Green tick</b>'],
+  no: [206, 472, 100, 38, 'dash pill', '<b>Red cross</b>'],
+  h: [400, 456, 250, 50, 'hand', 'a minute or two after the push'],
+}, [['a', 'b'], ['b', 'c1'], ['b', 'c2'], ['c1', 'd1'], ['c2', 'e2'],
+  ['d1', 'ok', { from: 'l', to: 't' }], ['d1', 'no', { from: 'r', to: 't' }]]);
+</script>
+
+<section class="page" id="folders">
+  <p class="label">Part 3: behind the scenes</p>
+  <h2>What is in each folder</h2>
+  <p>Everything except the big files is on GitHub. The project uses two languages: <strong>Python</strong> to teach the model, and <strong>TypeScript</strong> for the website.</p>
+  <div class="flow" id="f-fold" style="height:560px"></div>
+  <h3>Where to look first</h3>
+  <table>
+    <tr><td style="width:190px"><code>triage/model.py</code></td><td>The model itself, in about 190 lines. Pages <span data-page="model"></span> and <span data-page="attention"></span> explain it.</td></tr>
+    <tr><td><code>web/src/routing.ts</code></td><td>Turns scores into a decision. It is short, and a good first file to read.</td></tr>
+    <tr><td><code>results/final_test.json</code></td><td>The final exam’s numbers, exactly as they were measured.</td></tr>
+    <tr><td><code>INTERVIEW.md</code></td><td>Why we made each choice, and the hardest problems.</td></tr>
+  </table>
+</section>
+<script>
+{
+  const f = (t, s) => `<b><code>${t}</code></b>${s}`;
+  flow('f-fold', {
+    root: [0, 246, 130, 66, 'dark', '<b>ticket-triage</b>the project'],
+    a: [186, 0, 170, 70, 'grey', f('triage/', 'teaches the model')],
+    b: [186, 98, 170, 70, 'grey', f('scripts/', 'jobs we run by hand')],
+    c: [186, 196, 170, 70, 'grey', f('web/', 'the website')],
+    d: [186, 294, 170, 70, 'grey', f('results/', 'every measured number')],
+    e: [186, 392, 170, 70, 'grey', f('tests/', 'checks the Python code')],
+    g: [186, 490, 170, 70, 'grey', f('docs/', 'guides, with this one')],
+    a1: [384, 0, 290, 70, 'left', '<span>Data, model, teaching, rival and shrinking: one file each</span>'],
+    b1: [384, 98, 290, 70, 'left', '<span>Download the data, set the 60% line, run the final exam, pack the model</span>'],
+    c1: [384, 196, 290, 70, 'left', '<span>The page, the helper and the word cutter in <code>src/</code>, and its own tests in <code>test/</code></span>'],
+    d1: [384, 294, 290, 70, 'left', '<span>The website’s results page and this guide use these numbers</span>'],
+    e1: [384, 392, 290, 70, 'left', '<span>Small, quick checks that run on every push</span>'],
+    g1: [384, 490, 290, 70, 'left', '<span>This guide, how to publish the site, and a picture of it</span>'],
+  }, [...'abcdeg'].flatMap((k) => [['root', k, { from: 'r', to: 'l', mid: 158 }], [k, k + '1', { plain: true }]]));
+}
+</script>
+
+<section class="page" id="tools">
+  <p class="label">Part 3: behind the scenes</p>
+  <h2>The tools, and what they cost</h2>
+  <p class="lead">Every tool here is free for a public project like this one. No payment card was needed anywhere.</p>
+  <h3>For teaching the model</h3>
+  <table>
+    <tr><th style="width:190px">Tool</th><th>Its job here</th><th style="width:60px">Cost</th></tr>
+    <tr><td>PyTorch</td><td>Does the heavy maths while the model learns</td><td>$0</td></tr>
+    <tr><td>GPT-2, by OpenAI</td><td>The starting point, which already knows English</td><td>$0</td></tr>
+    <tr><td>Banking77, by PolyAI</td><td>The sorted messages it learned from</td><td>$0</td></tr>
+    <tr><td>scikit-learn</td><td>Builds the simple rival</td><td>$0</td></tr>
+  </table>
+  <h3>For the website</h3>
+  <table>
+    <tr><th style="width:190px">Tool</th><th>Its job here</th><th style="width:60px">Cost</th></tr>
+    <tr><td>ONNX Runtime</td><td>Runs the model inside a browser</td><td>$0</td></tr>
+    <tr><td>TypeScript and Vite</td><td>The website’s language, and the tool that packs it</td><td>$0</td></tr>
+    <tr><td>Vitest and pytest</td><td>Run the 62 automatic tests</td><td>$0</td></tr>
+  </table>
+  <h3>For putting it online</h3>
+  <table>
+    <tr><th style="width:190px">Service</th><th>Its job here</th><th style="width:60px">Cost</th></tr>
+    <tr><td>GitHub</td><td>Keeps the code and runs the tests</td><td>$0</td></tr>
+    <tr><td>Hugging Face</td><td>Keeps the 94 MB model</td><td>$0</td></tr>
+    <tr><td>Cloudflare Pages</td><td>Keeps the website and sends it to visitors</td><td>$0</td></tr>
+  </table>
+  <div class="deep"><p class="label">For the curious</p><p>It stays free because visitors’ own devices do the work, so there is no server to rent. The model lives on Hugging Face because Cloudflare’s free plan accepts files of up to 25 MiB. Hugging Face’s free storage is “best effort”, so a very popular site might need another home for the file.</p></div>
+</section>
+
+<section class="page" id="limits">
+  <p class="label">Part 3: behind the scenes</p>
+  <h2>What it can’t do</h2>
+  <p class="lead">Knowing where a tool fails is part of using it well. These are the limits we know about.</p>
+  <table>
+    <tr><th style="width:215px">Limit</th><th>What it means</th></tr>
+    <tr><td>It only knows banking, in English</td><td>It must choose one of the 77 topics, even when none fits.</td></tr>
+    <tr><td>Off-topic messages can fool it</td><td>We wrote 40 messages that weren’t about banking. It passed 38 to a person and wrongly sorted 2. “Can my cat travel with me to France?” went to “Country support”.</td></tr>
+    <tr><td>Similar topics get mixed up</td><td>The hardest is “Declined transfer”. It recognised 73% of those messages.</td></tr>
+    <tr><td>It can be sure and still be wrong</td><td>About 4 in 100 of the exam messages it sorted alone went to the wrong topic.</td></tr>
+    <tr><td>It doesn’t reply</td><td>It chooses a topic. A person still writes the answer.</td></tr>
+    <tr><td>It doesn’t learn from you</td><td>Moving a ticket corrects that ticket only. The model stays the same.</td></tr>
+    <tr><td>It is heavy</td><td>The first visit downloads 94 MB, and an earlier test version used about 600 MB of memory.</td></tr>
+    <tr><td>It isn’t tested everywhere</td><td>We tested Chrome and Edge on one Windows laptop. We haven’t tried Firefox, Safari or real phones.</td></tr>
+  </table>
+  <h3>What we would do next</h3>
+  <ol class="steps">
+    <li>Teach it a 78th choice, “none of these”, using real off-topic messages.</li>
+    <li>Repeat the teaching several times, to see how much luck was involved.</li>
+    <li>Try it on real phones, then test a smaller model.</li>
+    <li>Stop a change from going live when a test fails.</li>
+  </ol>
+</section>
+
+<section class="page" id="words">
+  <p class="label">Word list</p>
+  <h2>Every technical word, in plain English</h2>
+  <dl>
+    <div><dt>Accuracy</dt><dd>How many answers were right. 93.0% means 93 out of every 100.</dd></div>
+    <div><dt>Attention</dt><dd>How each word looks back at earlier words and decides which ones matter.</dd></div>
+    <div><dt>Baseline</dt><dd>A simple rival. A fancy method has to beat it to be worth using.</dd></div>
+    <div><dt>Browser</dt><dd>The program you open websites with, such as Chrome or Edge.</dd></div>
+    <div><dt>Checksum</dt><dd>A file’s fingerprint. If a single letter changes, the fingerprint changes too.</dd></div>
+    <div><dt>Confidence</dt><dd>How sure the model is of its answer, from 0% to 100%.</dd></div>
+    <div><dt>Cut-off</dt><dd>The line between “sort it” and “ask a person”. Here it is 60%.</dd></div>
+    <div><dt>Dataset</dt><dd>A large collection of examples to learn from.</dd></div>
+    <div><dt>Fine-tuning</dt><dd>Taking a model that already knows a lot and teaching it one special job.</dd></div>
+    <div><dt>GPT-2</dt><dd>A free language model that OpenAI released in 2019. Ours started from it.</dd></div>
+    <div><dt>Hosting</dt><dd>Keeping files on a computer that is always on, so that anyone can reach them.</dd></div>
+    <div><dt>Layer</dt><dd>One round of reading inside the model. Ours has 12.</dd></div>
+    <div><dt>MB (megabyte)</dt><dd>A measure of file size. A phone photo is often 2 to 5 MB. Our model is 94 MB.</dd></div>
+    <div><dt>Model</dt><dd>A long calculation with millions of adjustable numbers, tuned with examples.</dd></div>
+    <div><dt>Push</dt><dd>Sending your latest changes to GitHub.</dd></div>
+    <div><dt>Quantization</dt><dd>Rounding a model’s numbers so that its file gets smaller.</dd></div>
+    <div><dt>Repository</dt><dd>A project’s folder on GitHub, with its full history of changes.</dd></div>
+    <div><dt>Test set</dt><dd>The final exam: examples kept hidden until the very end.</dd></div>
+    <div><dt>Ticket</dt><dd>One customer message waiting for an answer.</dd></div>
+    <div><dt>Token</dt><dd>A piece of text: a word, or part of one.</dd></div>
+    <div><dt>Training</dt><dd>Showing a model examples and adjusting its numbers until its answers improve.</dd></div>
+    <div><dt>Triage</dt><dd>Deciding what goes where, and what needs a person.</dd></div>
+    <div><dt>Web worker</dt><dd>A helper that runs in the background of a web page, so the page never freezes.</dd></div>
+    <div><dt>Weights</dt><dd>The model’s adjustable numbers. This guide calls them dials.</dd></div>
+  </dl>
+</section>
+
+<section class="page" id="try">
+  <p class="label">Your turn</p>
+  <h2>Try it yourself</h2>
+  <ol class="steps" style="gap:12px">
+    <li>On a computer, open <strong><a href="https://ticket-triage-app.pages.dev">ticket-triage-app.pages.dev</a></strong> in Chrome or Edge.</li>
+    <li>Press <strong>Download model</strong> and wait for it to start. It is 94 MB, so use Wi-Fi.</li>
+    <li>Type a message as if you were writing to your bank, and press <strong>Route message</strong>.</li>
+    <li>Try to confuse it. Be vague, make typos, or write about something else, and see when it asks for a person.</li>
+  </ol>
+  <img src="../inbox.jpg" alt="The website’s ticket list, with one open ticket that needs a human" style="width:100%;height:366px;object-fit:cover;object-position:0 -55px;border:1px solid var(--line);border-radius:12px">
+  <p class="small" style="margin-top:-8px">The website’s ticket list. The open ticket got 53% confidence, so it is waiting for a person.</p>
+  <h3>Where everything is</h3>
+  <table>
+    <tr><td style="width:110px">Website</td><td><a href="https://ticket-triage-app.pages.dev">ticket-triage-app.pages.dev</a></td></tr>
+    <tr><td>Code</td><td><a href="https://github.com/gursimran0880/ticket-triage">github.com/gursimran0880/ticket-triage</a></td></tr>
+    <tr><td>Model</td><td><a href="https://huggingface.co/gursimran0805/ticket-triage">huggingface.co/gursimran0805/ticket-triage</a></td></tr>
+  </table>
+  <p class="small" style="margin-top:auto"><strong>Thanks to</strong> PolyAI for Banking77 (CC BY 4.0), OpenAI for GPT-2 (MIT), and Sebastian Raschka, whose <em>LLMs-from-scratch</em> was the learning path. The fonts are Newsreader, Inter, DM Mono and Reenie Beanie (SIL Open Font License).</p>
+</section>
+
+<script>finish();</script>
+</body>
+</html>

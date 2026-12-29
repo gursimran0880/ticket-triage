@@ -7,6 +7,7 @@ import type { FromWorker, ToWorker } from '../src/protocol';
 // The real page and main.ts, with a stand-in worker whose answers each test chooses.
 const html = readFileSync('index.html', 'utf8').match(/<body>([\s\S]*)<script/)![1];
 let posted: ToWorker[];
+let stopped: number;
 let worker: { onmessage: (e: { data: FromWorker }) => void };
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -29,6 +30,7 @@ const UNSURE = 1;
 beforeEach(async () => {
   vi.resetModules();
   posted = [];
+  stopped = 0;
   document.body.innerHTML = html;
   location.hash = '';
   vi.stubGlobal('scrollTo', () => {});
@@ -36,6 +38,7 @@ beforeEach(async () => {
     onmessage = () => {};
     constructor() { worker = this; }
     postMessage(message: ToWorker) { posted.push(message); }
+    terminate() { stopped++; }
   });
   await import('../src/main');
 });
@@ -104,6 +107,39 @@ test('a failed download keeps the message and can be tried again', () => {
   expect(tickets()[0].textContent).toContain('Where is my card?');
   button('Try again').click();
   expect(count('load')).toBe(2);
+});
+
+test('a model that never finishes starting is restarted once, with one thread', () => {
+  vi.useFakeTimers();
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  try {
+    button('Download model').click();
+    reply({ type: 'starting' });
+    vi.advanceTimersByTime(19_000);
+    expect(stopped).toBe(0);
+    vi.advanceTimersByTime(2_000);
+    expect([stopped, posted.at(-1)]).toEqual([1, { type: 'load', singleThread: true }]);
+    reply({ type: 'starting' });
+    vi.advanceTimersByTime(60_000);
+    expect(stopped).toBe(1); // one thread may be slow, so it gets all the time it needs
+    reply({ type: 'ready', threads: 1 });
+    expect($('#model').textContent).toContain('Model running');
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('a normal start is never restarted', () => {
+  vi.useFakeTimers();
+  try {
+    button('Download model').click();
+    reply({ type: 'starting' });
+    reply({ type: 'ready', threads: 4 });
+    vi.advanceTimersByTime(60_000);
+    expect(stopped).toBe(0);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test('the results page shows the final test, not the tuning numbers', () => {

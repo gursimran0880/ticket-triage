@@ -42,7 +42,10 @@ let selected: number | undefined = tickets[0].id;
 let shownDetail = '';
 let readingOnPhone = false; // on narrow screens the open ticket covers the list
 
-const worker = new Worker(new URL('./model.worker.ts', import.meta.url), { type: 'module' });
+const START_LIMIT = 20_000; // ms
+let worker = startWorker();
+let startTimer: ReturnType<typeof setTimeout> | undefined;
+let oneThread = false;
 const post = (message: ToWorker) => worker.postMessage(message);
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -53,18 +56,44 @@ const shows: Record<Filter, (t: Ticket) => boolean> = { all: () => true, human: 
 function loadModel() {
   if (state.step !== 'idle' && state.step !== 'failed') return;
   state = { step: 'loading', received: 0 };
-  post({ type: 'load' });
+  post({ type: 'load', singleThread: oneThread });
   renderModel();
   renderInbox();
 }
 
-worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
+function startWorker() {
+  const next = new Worker(new URL('./model.worker.ts', import.meta.url), { type: 'module' });
+  next.onmessage = receive;
+  next.onerror = (event) => {
+    console.error('Worker error:', event.message);
+    clearTimeout(startTimer);
+    state = { step: 'failed', reason: 'start' };
+    renderModel();
+    renderInbox();
+  };
+  return next;
+}
+
+/** Some browsers never finish starting the extra threads and report no error, so try again with one. */
+function restartWithOneThread() {
+  console.warn('The model did not start in time. Trying again with one thread.');
+  worker.terminate();
+  worker = startWorker();
+  oneThread = true;
+  post({ type: 'load', singleThread: true });
+}
+
+function receive({ data }: MessageEvent<FromWorker>) {
   if (data.type === 'progress') {
     state = { step: 'loading', received: data.received };
     renderModel();
     return;
   }
-  if (data.type === 'starting') state = { step: 'starting' };
+  if (data.type === 'starting') {
+    state = { step: 'starting' };
+    if (!oneThread) startTimer = setTimeout(restartWithOneThread, START_LIMIT);
+  }
+  if (data.type === 'failed' || data.type === 'ready') clearTimeout(startTimer);
   if (data.type === 'failed') {
     state = { step: 'failed', reason: data.reason };
     console.error('Model failed to load:', data.detail);
@@ -84,14 +113,7 @@ worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
   }
   renderModel();
   renderInbox();
-};
-
-worker.onerror = (event) => {
-  console.error('Worker error:', event.message);
-  state = { step: 'failed', reason: 'start' };
-  renderModel();
-  renderInbox();
-};
+}
 
 function announce(ticket: Ticket) {
   const best = ticket.routing?.guesses[0];

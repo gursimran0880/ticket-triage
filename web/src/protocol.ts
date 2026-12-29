@@ -1,4 +1,4 @@
-export type ToWorker = { type: 'load' } | { type: 'classify'; id: number; text: string };
+export type ToWorker = { type: 'load'; singleThread?: boolean } | { type: 'classify'; id: number; text: string };
 
 export type FromWorker =
   | { type: 'progress'; received: number; total: number }

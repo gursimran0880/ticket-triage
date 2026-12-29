@@ -74,13 +74,13 @@ async function getTokenizer(): Promise<Tokenizer> {
   }
 }
 
-async function load() {
+async function load(threads: number) {
   // Check before the download, not after it.
   if (typeof WebAssembly === 'undefined') throw new LoadError('start', 'WebAssembly is not available');
   const [tokenizer, data] = await Promise.all([getTokenizer(), getModel()]);
   send({ type: 'starting' });
   try {
-    const session = await createSession(data);
+    const session = await createSession(data, threads);
     await classify(session, [0]); // the first run is slow; get it over with before a real message
     return { tokenizer, session };
   } catch (error) {
@@ -94,9 +94,10 @@ let queue = Promise.resolve();
 self.onmessage = ({ data }: MessageEvent<ToWorker>) => {
   if (data.type === 'load') {
     if (loading) return;
-    loading = load();
+    const threads = data.singleThread ? 1 : threadCount();
+    loading = load(threads);
     loading.then(
-      () => send({ type: 'ready', threads: threadCount() }),
+      () => send({ type: 'ready', threads }),
       (error) => {
         loading = undefined; // allow another try
         const reason = error instanceof LoadError ? error.reason : 'start';

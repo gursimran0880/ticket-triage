@@ -8,7 +8,7 @@ export function threadCount(): number {
   return Math.max(1, Math.min(4, Math.floor((navigator.hardwareConcurrency || 2) / 2)));
 }
 
-export async function createSession(model: Uint8Array, threads = threadCount()) {
+export async function createSession(model: Uint8Array, threads: number) {
   ort.env.wasm.wasmPaths = { mjs: mjsUrl, wasm: wasmUrl };
   ort.env.wasm.numThreads = threads;
   return ort.InferenceSession.create(model, { executionProviders: ['wasm'] });

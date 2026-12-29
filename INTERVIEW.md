@@ -22,7 +22,7 @@ On 3,080 test messages, scored once, it got 93.0% right against 90.4% for TF-IDF
 
 ## Hardest problems
 
-**1. Shrinking broke the model without any error.** ONNX Runtime's standard 8-bit recipe got only 2 of 5 simple prompts right on the original GPT-2. The word table was one cause: a single scale covered all 50,257 words, so a few extreme values ruined the precision of the rest. The fix is one scale per word, and one scale per 32 numbers in the other weights ([`triage/export.py`](triage/export.py)). That got 5 of 5.
+**1. Shrinking broke the model without any error.** ONNX Runtime's usual 8-bit recipe got only 2 of 5 simple prompts right on the original GPT-2. My first suspect was the word table, where a single scale covers all 50,257 words. Giving each word its own scale barely helped: the average score error went from 32% to 31%, with 3 of 5 right. What worked was also giving every 32 numbers in the other weights their own scale ([`triage/export.py`](triage/export.py)). That cut the error to 1% and got 5 of 5.
 
 The fine-tuned model later turned out to survive the standard recipe, at 93.5% on the tuning messages. So the custom method was not needed for accuracy at 8 bits. It still matters because it gives the smaller 4-bit file.
 

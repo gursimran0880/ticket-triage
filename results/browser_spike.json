@@ -5,6 +5,7 @@
     "error_definition": "mean absolute score error after centring, relative to the spread of scores, over 5 prompts",
     "full_precision": { "mb": 495.9, "error": 0.0, "right_words": 5 },
     "standard_dynamic_int8": { "mb": 125.2, "error": 0.3236, "right_words": 2 },
+    "standard_dynamic_int8_with_word_scales": { "mb": 125.7, "error": 0.3115, "right_words": 3 },
     "block_8bit": { "mb": 136.1, "error": 0.0113, "right_words": 5 },
     "block_4bit": { "mb": 93.6, "error": 0.1129, "right_words": 5 }
   },

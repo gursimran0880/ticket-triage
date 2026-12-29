@@ -28,8 +28,9 @@ def export_onnx(model, path: Path):
 def quantize_token_table(graph, name="gpt.tokens.weight"):
     """Store the word table in 8 bits with one scale per word.
 
-    ONNX Runtime's own Gather quantizer uses a single scale for all 50,257 words,
-    so a few extreme values ruin the precision of every other word.
+    ONNX Runtime's own Gather quantizer uses a single scale for all 50,257 words, so
+    the largest value anywhere sets the precision of every word. This alone fixed
+    little (results/browser_spike.json); the block scales in shrink() did most of the work.
     """
     table = next(t for t in graph.initializer if t.name == name)
     weights = numpy_helper.to_array(table)

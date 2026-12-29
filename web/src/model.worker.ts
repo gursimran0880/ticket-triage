@@ -2,7 +2,7 @@ import type { InferenceSession } from 'onnxruntime-web';
 import model from './model.json';
 import type { FromWorker, ToWorker } from './protocol';
 import { classify, createSession, download, threadCount } from './runtime';
-import { Tokenizer } from './tokenizer';
+import { joinLines, Tokenizer } from './tokenizer';
 
 const MODEL_URL: string = import.meta.env.VITE_MODEL_URL || model.url;
 const CACHE = 'ticket-triage-models';
@@ -75,6 +75,8 @@ async function getTokenizer(): Promise<Tokenizer> {
 }
 
 async function load() {
+  // Check before the download, not after it.
+  if (typeof WebAssembly === 'undefined') throw new LoadError('start', 'WebAssembly is not available');
   const [tokenizer, data] = await Promise.all([getTokenizer(), getModel()]);
   send({ type: 'starting' });
   try {
@@ -109,7 +111,7 @@ self.onmessage = ({ data }: MessageEvent<ToWorker>) => {
       if (!loading) throw new Error('The model is not loaded');
       const { tokenizer, session } = await loading;
       const began = performance.now();
-      const ids = tokenizer.encode(data.text);
+      const ids = tokenizer.encode(joinLines(data.text));
       if (!ids.length) throw new Error('The message is empty');
       const scores = await classify(session, ids.slice(0, model.maxTokens));
       send({

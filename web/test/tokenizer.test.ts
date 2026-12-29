@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { Tokenizer } from '../src/tokenizer';
+import { joinLines, Tokenizer } from '../src/tokenizer';
 import golden from './tokenizer_golden.json';
 
 const read = (name: string) => readFileSync(new URL(`../public/tokenizer/${name}`, import.meta.url), 'utf8');
@@ -16,4 +16,8 @@ test('matches the reference tokenizer on every recorded text', () => {
 
 test('treats a typed control token as ordinary text', () => {
   expect(tokenizer.encode('<|endoftext|>')).not.toContain(50256);
+});
+
+test('joins lines but leaves other spacing alone', () => {
+  expect(joinLines(' hi\r\n\n  my card  is lost \n thanks\n')).toBe('hi my card  is lost thanks');
 });

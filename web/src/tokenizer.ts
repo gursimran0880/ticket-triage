@@ -71,3 +71,6 @@ export class Tokenizer {
     return ids;
   }
 }
+
+/** The training messages are single lines, and a line break costs the model some accuracy. */
+export const joinLines = (text: string): string => text.trim().replace(/\s*[\r\n]+\s*/g, ' ');
